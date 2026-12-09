@@ -278,7 +278,15 @@ internal fun Running(plan: List<Phase>, s: Session, settings: Settings, now: Lon
         AlertDialog(
             onDismissRequest = { confirmEnd = false },
             title = { Text(if (quick) "End ${chosen.name}?" else "End workday?") },
-            text = { Text("End and Save keeps what you've done so far in History. Discard throws this session away.") },
+            text = {
+                Text(
+                    "End and Save keeps what you've done so far in History. Discard throws this session away." +
+                        // Neither button can stop the GPS; say so here rather than let Discard imply it.
+                        if (Strava.sportFor(s.quick.orEmpty()) != null)
+                            " Strava keeps recording either way \u2014 its screen opens so you can finish there."
+                        else "",
+                )
+            },
             // One row: Discard (red) left, Keep going middle, End and Save as the main, filled button right.
             confirmButton = {
                 val tight = PaddingValues(horizontal = 10.dp)

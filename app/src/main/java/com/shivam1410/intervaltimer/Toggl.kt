@@ -70,6 +70,18 @@ fun reconcile(entries: List<TogglEntry>, desired: Track?, now: Long, newId: Stri
     else stopped + TogglEntry(newId, null, desired.key, desired.description, desired.tags, desired.start, null)
 }
 
+/**
+ * A routine's entry is closed by its screen leaving. A process killed with that screen open takes the
+ * only thing that would have closed it, and the entry runs in Toggl until someone notices.
+ *
+ * A fresh process has no routine on screen, so anything still open here is an orphan: it is stopped
+ * at [now]. The phone can't know when the routine was really abandoned, so a long gap before the next
+ * launch makes a long entry — wrong, but visible and fixable, which running forever is not.
+ */
+fun closeOrphanedRoutine(entries: List<TogglEntry>, now: Long): List<TogglEntry> =
+    if (entries.lastOrNull { it.stop == null }?.key?.startsWith(TOGGL_ROUTINE) == true) reconcile(entries, null, now, "")
+    else entries
+
 /** Discard on the End dialog: that session's entries are deleted from Toggl too. */
 fun discardSession(entries: List<TogglEntry>, startedAt: Long): List<TogglEntry> =
     entries.map { if (it.key.startsWith("$startedAt:")) it.copy(discard = true) else it }
