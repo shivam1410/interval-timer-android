@@ -1,6 +1,7 @@
 package com.shivam1410.intervaltimer
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -108,5 +109,24 @@ class TogglTest {
         val t = routineTrack(r, 1_000, mapOf("routine:ten" to "Health"))
         assertEquals(Track("routine:ten:1000", "10 am", listOf("Health"), 1_000), t)
         assertEquals(emptyList<String>(), routineTrack(r, 1_000, mapOf("routine:ten" to ""))?.tags) // sent, no tag
+    }
+
+    /**
+     * The one op that must never be thrown away on a refusal: until the STOP lands, Toggl still has
+     * a timer running, and the phone's copy is the only thing left that knows to close it.
+     */
+    @Test fun aRefusedStopIsKeptUnlessTheEntryIsAlreadyGone() {
+        assertTrue(dropOn(TogglOp.STOP, 404)) // not in Toggl any more: nothing left to stop
+        assertFalse(dropOn(TogglOp.STOP, 400))
+        assertFalse(dropOn(TogglOp.STOP, 401))
+        assertFalse(dropOn(TogglOp.STOP, 403))
+        // Everything else Toggl refuses for good is still dropped rather than retried forever.
+        assertTrue(dropOn(TogglOp.START, 400))
+        assertTrue(dropOn(TogglOp.CREATE_DONE, 403))
+        assertTrue(dropOn(TogglOp.DELETE, 404))
+        // Rate limits and Toggl's own failures are never "for good".
+        assertFalse(dropOn(TogglOp.START, 429))
+        assertFalse(dropOn(TogglOp.STOP, 429))
+        assertFalse(dropOn(TogglOp.CREATE_DONE, 500))
     }
 }

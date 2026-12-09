@@ -101,6 +101,20 @@ fun nextOp(e: TogglEntry, now: Long): TogglOp? = when {
     else -> TogglOp.DONE
 }
 
+/**
+ * Toggl refused [op] with HTTP [code]: forget the entry, or keep it queued for the next flush?
+ *
+ * Anything Toggl has not accepted yet can be dropped — retrying a payload it already rejected only
+ * repeats the rejection. A STOP is the exception: Toggl is still counting, and this queue holds the
+ * only record of when the entry actually ended. Dropped, it leaves a timer running there with
+ * nothing on the phone that knows to close it. 404 is the one safe refusal: the entry is gone.
+ */
+fun dropOn(op: TogglOp, code: Int): Boolean = when {
+    code !in 400..499 || code == 429 -> false // Toggl's own failure or a rate limit: try again
+    op == TogglOp.STOP -> code == 404
+    else -> true
+}
+
 /** When [e] becomes worth sending, for a flush scheduled to catch it; null if it never will be. */
 fun maturesAt(e: TogglEntry): Long? =
     if (!e.discard && e.remoteId == null && e.stop == null) e.start + TOGGL_MIN_MS else null

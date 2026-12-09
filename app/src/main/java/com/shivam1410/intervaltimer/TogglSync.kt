@@ -1,6 +1,9 @@
 package com.shivam1410.intervaltimer
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -166,14 +169,25 @@ object TogglSync {
         update(discardSession(entries, startedAt))
     }
 
-    private val clock = android.os.Handler(android.os.Looper.getMainLooper())
-    private val wake = Runnable { flush() }
+    /** How long to wait before trying a queue that Toggl wouldn't take. */
+    private const val RETRY_MS = 15 * MIN
 
-    /** One pending wake-up, replaced each time: the earliest entry still waiting decides when. */
+    /**
+     * One pending wake-up, replaced each time: whatever needs the next flush decides when.
+     *
+     * An alarm rather than a Handler, because the queue outlives the process that filled it. You end
+     * a walk with no signal and close the app: the stop is still on the phone, and nothing else would
+     * come back for it until you next opened the app — meanwhile Toggl counts on.
+     * Inexact on purpose: late costs nothing, since every entry carries its own real start and stop.
+     */
     private fun scheduleFlush(delayMs: Long) {
-        clock.removeCallbacks(wake)
-        clock.postDelayed(wake, delayMs + 1_000) // a second past the mark, so the check passes
+        app.getSystemService(AlarmManager::class.java)
+            .set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delayMs + 1_000, flushAlarm())
     }
+
+    private fun flushAlarm() = PendingIntent.getBroadcast(
+        app, 9, Intent(app, Receiver::class.java).setAction(Receiver.TOGGL_FLUSH), PendingIntent.FLAG_IMMUTABLE,
+    )
 
     @Synchronized
     private fun update(next: List<TogglEntry>) {
@@ -207,16 +221,20 @@ object TogglSync {
                 }
             } catch (ex: IOException) {
                 val code = Regex("HTTP (\\d{3})").find(ex.message.orEmpty())?.groupValues?.get(1)?.toInt()
-                if (code != null && code in 400..499 && code != 429) {
+                if (code != null && dropOn(op, code)) {
                     // Rejected for good (e.g. deleted in Toggl meanwhile): drop it instead of retrying forever.
                     Log.w(TAG, "Toggl rejected ${op.name}: $code", ex)
                     replace(e.localId) { null }
                 } else {
-                    Log.w(TAG, "Toggl unreachable, will retry", ex)
+                    // A stop Toggl keeps refusing is retried every RETRY_MS for as long as it is connected;
+                    // a timer left running there is worse than a call that fails quietly every quarter hour.
+                    Log.w(TAG, "Toggl ${if (code == null) "unreachable" else "refused $code on ${op.name}"}, will retry", ex)
+                    scheduleFlush(RETRY_MS)
                     return@execute
                 }
             } catch (ex: JSONException) {
                 Log.w(TAG, "Unexpected Toggl response", ex)
+                scheduleFlush(RETRY_MS)
                 return@execute
             }
         }
