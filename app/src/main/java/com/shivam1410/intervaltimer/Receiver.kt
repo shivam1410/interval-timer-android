@@ -24,6 +24,8 @@ class Receiver : BroadcastReceiver() {
             HABIT_DONE -> Habits.doneFromReminder(intent.getStringExtra(Habits.EXTRA_HABIT))
             ROUTINE_REMIND -> Routines.remind()
             AMBIENT_OFF -> Timer.playAmbient(null)
+            // A Toggl call that didn't get through, coming back for another try without the app being opened.
+            TOGGL_FLUSH -> TogglSync.flush()
             // Android doesn't let music start from boot; after an update it may, so the session's music resumes.
             Intent.ACTION_BOOT_COMPLETED -> Timer.sync(playCue = false)
             Intent.ACTION_MY_PACKAGE_REPLACED -> Timer.sync(playCue = false, resumeSound = true)
@@ -60,6 +62,7 @@ class Receiver : BroadcastReceiver() {
         const val HABIT_DONE = "it.HABIT_DONE"
         const val ROUTINE_REMIND = "it.ROUTINE_REMIND"
         const val AMBIENT_OFF = "it.AMBIENT_OFF"
+        const val TOGGL_FLUSH = "it.TOGGL_FLUSH"
         const val INSTALL_STATUS = "it.INSTALL_STATUS"
     }
 }
