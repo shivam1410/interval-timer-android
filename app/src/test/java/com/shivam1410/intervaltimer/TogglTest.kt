@@ -129,4 +129,17 @@ class TogglTest {
         assertFalse(dropOn(TogglOp.STOP, 429))
         assertFalse(dropOn(TogglOp.CREATE_DONE, 500))
     }
+
+    @Test fun aRoutineEntryLeftOpenByADeadProcessIsClosedOnTheNext() {
+        val r = Routine("ten", "⭐", "10 am", listOf("Water"), 600, emptyMap(), 1)
+        val open = reconcile(emptyList(), routineTrack(r, 1_000, mapOf("routine:ten" to "")), 1_000, "1")
+        assertNull(open.single().stop)
+        assertEquals(60_000L, closeOrphanedRoutine(open, 60_000).single().stop)
+        // Already closed, or not a routine's: left exactly as it was.
+        val closed = closeOrphanedRoutine(open, 60_000)
+        assertEquals(closed, closeOrphanedRoutine(closed, 90_000))
+        val walk = reconcile(emptyList(), Track(sessionKey(1_000, 0, "walk"), "Walk", emptyList(), 1_000), 1_000, "2")
+        assertEquals(walk, closeOrphanedRoutine(walk, 60_000))
+        assertEquals(emptyList<TogglEntry>(), closeOrphanedRoutine(emptyList(), 60_000))
+    }
 }

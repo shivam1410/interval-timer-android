@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
             Share.handle(applicationContext, intent)
             Nudges.handle(intent)
             Routines.handle(intent)
+            Timer.handle(intent)
         }
     }
 
@@ -54,6 +55,7 @@ class MainActivity : ComponentActivity() {
         Share.handle(applicationContext, intent)
         Nudges.handle(intent)
         Routines.handle(intent)
+        Timer.handle(intent)
     }
 
     override fun onStart() {

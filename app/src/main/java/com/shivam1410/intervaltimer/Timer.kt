@@ -287,8 +287,20 @@ object Timer {
     }
     /** Ends without saving anything to History (or Toggl). */
     fun discard() {
-        TogglSync.discard(session.value.startedAt)
+        val s = session.value
+        TogglSync.discard(s.startedAt)
         commit(Session(), null)
+        // Throwing the timer away doesn't throw away the recording Strava is still making: the walk
+        // you abandoned would otherwise keep the GPS on with nothing on screen to say so.
+        Strava.openRecording(app, s.quick)
+    }
+
+    /** The notification's End, when it had to come through the app so Strava could be brought up. */
+    fun handle(intent: Intent) {
+        if (intent.action != Receiver.END) return
+        // Cleared, or a task restored from recents replays it and ends whatever is running by then.
+        intent.action = null
+        stop()
     }
 
     /** In-session choices: switch the break activity or focus music right now, or lengthen this break. */
@@ -536,7 +548,10 @@ object Timer {
                 // A quick timer has nothing after it to skip to: +10 min or End (which saves, like End and Save).
                 if (s.quick != null) {
                     b.addAction(action(Receiver.EXTEND, "+10 min"))
-                    b.addAction(action(Receiver.END, "End"))
+                    // A walk's End goes through the app, not the receiver: only a foreground activity
+                    // may bring Strava's record screen up, so from a broadcast the walk ends here and
+                    // keeps recording there, with nothing to say so.
+                    b.addAction(if (Strava.sportFor(s.quick) != null) appAction(Receiver.END, "End") else action(Receiver.END, "End"))
                 } else b.addAction(action(Receiver.SKIP, "Skip"))
             }
         } else {
@@ -583,5 +598,11 @@ object Timer {
     private fun action(act: String, label: String) = Notification.Action.Builder(
         null, label,
         PendingIntent.getBroadcast(app, act.hashCode(), Intent(app, Receiver::class.java).setAction(act), PendingIntent.FLAG_IMMUTABLE)
+    ).build()
+
+    /** The same button routed through MainActivity, for work a receiver isn't allowed to do. */
+    private fun appAction(act: String, label: String) = Notification.Action.Builder(
+        null, label,
+        PendingIntent.getActivity(app, act.hashCode(), Intent(app, MainActivity::class.java).setAction(act), PendingIntent.FLAG_IMMUTABLE)
     ).build()
 }

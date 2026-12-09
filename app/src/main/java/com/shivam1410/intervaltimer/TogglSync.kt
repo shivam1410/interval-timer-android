@@ -56,7 +56,8 @@ object TogglSync {
         enabled.value = prefs.getBoolean("enabled", false)
         tags.value = prefs.getString("tags", null)?.split("\n")?.filter { it.isNotEmpty() }.orEmpty()
         mapping.value = prefs.all.filterKeys { it.startsWith("map_") }.map { (k, v) -> k.removePrefix("map_") to (v as? String).orEmpty() }.toMap()
-        entries = decodeEntries(prefs.getString("entries", null))
+        entries = closeOrphanedRoutine(decodeEntries(prefs.getString("entries", null)), System.currentTimeMillis())
+        prefs.edit().putString("entries", encodeEntries(entries)).apply()
         flush()
     }
 
