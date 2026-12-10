@@ -214,7 +214,11 @@ fun Root(now: Long) {
             page.startsWith("habitrun:") -> HabitRunScreen(page.removePrefix("habitrun:")) { page = "" }
             page.startsWith("habit:") -> HabitCalendarScreen(page.removePrefix("habit:")) { page = "" }
             page.startsWith("routine:") -> RoutineScreen(page.removePrefix("routine:"), autoStart) { page = ""; autoStart = false }
-            countdown != null -> countdown?.let { id -> Countdown(id) { countdown = null; page = countdownFrom } }
+            // Started: the walk's own screen, not the list it was picked from — starting something and
+            // being handed back the menu left it running behind a page you had already finished with.
+            countdown != null -> countdown?.let { id ->
+                Countdown(id) { started -> countdown = null; page = if (started) "" else countdownFrom }
+            }
             session.idle || minimised -> Setup(
                 settings, now, onHistory = { page = "history" }, onSettings = { page = "settings" }, onHabit = { page = "habitrun:$it" },
                 onRoutine = { page = "routine:$it" }, onQuick = { id -> startQuick(id, null) },
