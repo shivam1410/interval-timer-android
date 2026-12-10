@@ -288,9 +288,14 @@ fun NapScreen(s: Session) {
     }
 }
 
-/** 5-4-3-2-1-Start before a quick timer, so there's time to put the phone down. Back or Cancel aborts. */
+/**
+ * 5-4-3-2-1-Start before a quick timer, so there's time to put the phone down. Back or Cancel aborts.
+ *
+ * [onDone] is told whether the timer started: changing your mind belongs back on the list you were
+ * choosing from, but going through with it belongs on the thing you just started.
+ */
 @Composable
-fun Countdown(id: String, onDone: () -> Unit) {
+fun Countdown(id: String, onDone: (started: Boolean) -> Unit) {
     val a = activity(id)
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
@@ -304,7 +309,7 @@ fun Countdown(id: String, onDone: () -> Unit) {
         Timer.startQuick(id)
         // A walk also records in Strava, which comes to the front; this timer keeps running behind it.
         Strava.record(ctx, id)
-        onDone()
+        onDone(true)
     }
     Column(
         Modifier.fillMaxSize().padding(24.dp),
@@ -328,6 +333,6 @@ fun Countdown(id: String, onDone: () -> Unit) {
                 fontSize = if (n > 0) 112.sp else 48.sp, fontWeight = FontWeight.Light, color = cs.onTertiaryContainer,
             )
         }
-        TextButton(onDone) { Text("Cancel") }
+        TextButton({ onDone(false) }) { Text("Cancel") }
     }
 }
