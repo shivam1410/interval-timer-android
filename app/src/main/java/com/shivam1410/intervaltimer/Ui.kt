@@ -292,9 +292,8 @@ private fun Setup(
                 EarlierRow(onToday, Modifier.padding(top = 10.dp))
                 NowCard(Timer.plan, mini, s, now, onRestore)
                 NextCards(Timer.plan, mini, s, now)
-                // A timer on its own has nothing after it, so the screen was one card and a long void.
-                // The rest of the day didn't stop existing because a walk is running.
-                if (upNext(Timer.plan, mini, now).isEmpty()) TodayThread(now, onRoutine, onHabit)
+                // The rest of the day didn't stop existing because a workday or a walk is running.
+                TodayThread(now, onRoutine, onHabit)
                 Spacer(Modifier.height(16.dp))
             }
             Button(
@@ -1030,9 +1029,6 @@ private fun TailCard(plan: List<Phase>, s: Session, now: Long, shown: List<Upcom
     val after = cyclesAfter(plan, shown)
     if (after <= 0) return
     val endsAt = now + s.left(now).coerceAtLeast(0) + plan.drop(s.index + 1).sumOf { it.ms }
-    val nextRoutine = Routines.all.collectAsState().value
-        .filterNot { it.deleted || routineOver(it, java.time.LocalDate.now()) }.mapNotNull { r -> r.remindMin?.let { it to r } }
-        .filter { it.first > minuteOfDay(now) }.minByOrNull { it.first }
     val dash = PathEffect.dashPathEffect(floatArrayOf(8f, 6f))
     Row(
         Modifier.fillMaxWidth().drawBehind {
@@ -1058,7 +1054,7 @@ private fun TailCard(plan: List<Phase>, s: Session, now: Long, shown: List<Upcom
                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
             )
             Text(
-                "Runs to ${clock(endsAt)}" + (nextRoutine?.let { " · ${it.second.name} at ${fmtMinute(it.first)}" } ?: ""),
+                "Runs to ${clock(endsAt)}",
                 style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1276,6 +1272,8 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
     val segs = remember(stored, session, now) {
         dropBlips(joined(History.timeline(today, session, Timer.plan, now)), keepLast = false)
     }
+    // What is still running is not behind you yet, so it is not struck through.
+    val running = session.running(Timer.plan)
     val live = routines.filterNot { it.deleted }
     val events = rememberEvents(today)
     val ctx = LocalContext.current
@@ -1288,7 +1286,7 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
                 DayRow(
                     minuteOfDay(plain.first().start), "🎯",
                     if (n > 1) "Cycles 1–$n" else if (n == 1) "One cycle" else "Work",
-                    workdayLine(plain).orEmpty(), fmtDur(plain.last().end - plain.first().start), true,
+                    workdayLine(plain).orEmpty(), fmtDur(plain.last().end - plain.first().start), !(running && session.quick == null),
                 )
             )
         }
@@ -1296,7 +1294,7 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
         // routine's row, which says the same thing with its name on it.
         segs.filter { it.label.isNotEmpty() && !it.label.startsWith("routine:") }.forEach { seg ->
             val a = activity(seg.label)
-            add(DayRow(minuteOfDay(seg.start), a.emoji, a.name, "", fmtDur(seg.ms), true))
+            add(DayRow(minuteOfDay(seg.start), a.emoji, a.name, "", fmtDur(seg.ms), !(running && seg == segs.last() && seg.start >= session.startedAt)))
         }
         live.forEach { r ->
             val at = doneToday(r, today)
