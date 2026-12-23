@@ -19,7 +19,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   block is there if you want one — hours that run past midnight are never "over", since the gap is
   tonight's run waiting to begin
 - **Library** (a row on Home): everything you can start, in one place — **quick timers** for one-off
-  sessions (NSDR, Sketch, Stretch, Exercise, Walk, Power nap, Breathing; tapping one counts down
+  sessions (NSDR, Sketch, Stretch, Exercise, Walk, Breathing; tapping one counts down
   5-4-3-2-1-Start first), **My library**, the 30-day **plans** you have running with the way into the
   catalogue, and ambient sound. Every startable thing is a row with its name, the first line of what it
   actually is and its length, rather than a tile with room for a name and a number
@@ -89,7 +89,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
     It opens in the app you pick ("Play with…")
 - **Icons** (Settings): the pictures inside the app are **simple icons** (work blue, rest green, movement purple)
   or **emoji**, whichever you like. An emoji of your own with no simple icon stays an emoji.
-  **On your home screen**, pick one of seven launcher icons (the classic gong, three more gongs, the interval
+  **On your home screen**, pick one of eight launcher icons (the flat gong, the classic gong, three more gongs, the interval
   ring, a stretch figure, a focus dot). Some launchers take a few seconds, or drop the home-screen icon, when
   it changes: add it again from the app drawer
 - **Toggl Track** (Settings): paste your API token (stored encrypted on the phone, never synced). Work
@@ -148,7 +148,6 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   - **NSDR** (20 min): plays Yog Nidra or Huberman's NSDR on YouTube Music, picked at random
   - **Stretch** (20 min): one of four 20-min videos, or a guided step routine
   - **Exercise**, **Eye + neck reset**: guided step-by-step with a timer per step
-  - **Power nap** (20 min): black screen, hold to wake early; the gong wakes you
   - **Meditation**: sit in silence with a live stillness meter — how quiet you stayed (nothing recorded)
   - **Sketch**: opens [Sketch Seed](https://github.com/shivam1410/sketchseed) (the button shows its app icon)
   - **Refresh**: rain, thunderstorm, ocean, stream, fireplace, whales, white / pink / brown / grey noise (real recordings, see Credits)

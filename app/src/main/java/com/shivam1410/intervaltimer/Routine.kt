@@ -104,7 +104,7 @@ fun actStep(id: String, minutes: Int? = null) =
     ACT_PREFIX + id + (minutes?.takeIf { it != activity(id).quickMin }?.let { "|$it" } ?: "")
 
 /** The activity a timer step runs ("walk", "lib:<id>"), or null when it is gone (a library item you deleted). */
-fun stepActivity(id: String): Activity? = activity(id).takeIf { it.id == id }
+fun stepActivity(id: String): Activity? = activity(id).takeIf { it.id == (RENAMED[id] ?: id) }
 
 fun stepOf(s: String): RoutineStep = when {
     s.startsWith(HABIT_PREFIX) -> HabitStep(s.removePrefix(HABIT_PREFIX))

@@ -66,7 +66,7 @@ private val PICTURES = listOf(
     activity("read").emoji to "read|reading|book club",
     activity("meditation").emoji to "meditation|meditate",
     activity("breathing").emoji to "breathing|breathwork",
-    activity("nap").emoji to "nap|power nap",
+    "💤" to "nap|power nap",
     activity("stretch").emoji to "stretch|stretches|stretching|yoga|pilates",
     activity("exercise").emoji to "exercise",
     "🏋️" to "gym|workout",

@@ -163,7 +163,6 @@ val ACTIVITIES = listOf(
         playLabel = "Play NSDR",
         quickMin = 20,
     ),
-    Activity("nap", "💤", "Power nap", "Recover", "Sleep. The gong will wake you.", minutes = 20, quickMin = 20),
     Activity(
         "stretch", "🧎", "Stretch", "Move", "Play a guided video, or follow the steps below.",
         minutes = 20,
@@ -233,7 +232,7 @@ fun stepAt(steps: List<Step>, elapsedMs: Long): Pair<Int, Int>? {
     return null
 }
 
-private val RENAMED = mapOf("silence" to "meditation", "ambient" to "rain")
+internal val RENAMED = mapOf("silence" to "meditation", "ambient" to "rain", "nap" to "nsdr")
 
 /** Your library items as activities ("lib:<id>"), set by Library; looked up like the built-in ones. */
 @Volatile var extraActivities: List<Activity> = emptyList()
@@ -247,14 +246,15 @@ fun activity(id: String) = known.firstOrNull { it.id == (RENAMED[id] ?: id) } ?:
 
 /** "😌 NSDR" for an activity id in History; a deleted library item can't fall back to Breathing. */
 fun activityLabel(id: String): String =
-    known.firstOrNull { it.id == (RENAMED[id] ?: id) }?.let { "${it.emoji} ${it.name}" } ?: "▶️ Removed library item"
+    if (id == "nap") "💤 Power nap" // gone from the app, but the naps you took were naps, not NSDR
+    else known.firstOrNull { it.id == (RENAMED[id] ?: id) }?.let { "${it.emoji} ${it.name}" } ?: "▶️ Removed library item"
 
 enum class Kind { WORK, PREP, ACTIVITY }
 
 data class Phase(val kind: Kind, val cycle: Int, val ms: Long)
 
 /** Home quick timers, in the order shown. */
-val QUICK = listOf("nsdr", "sketch", "read", "stretch", "exercise", "walk", "nap", "breathing")
+val QUICK = listOf("nsdr", "sketch", "read", "stretch", "exercise", "walk", "breathing")
 
 /** A one-off quick timer is a single activity phase. */
 /** [minutes]: the length a routine step asked for; without one the activity's own default. */

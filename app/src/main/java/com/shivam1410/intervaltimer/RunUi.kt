@@ -167,7 +167,6 @@ internal fun Running(plan: List<Phase>, s: Session, settings: Settings, now: Lon
     val routine = s.quick?.takeIf { it.startsWith("routine:") }?.removePrefix("routine:")
     val chosen = activity(s.quick ?: settings.activity)
     val over = overtimeMs(plan, s, now) // past 0 on work / a break activity: counting up
-    if (p.kind == Kind.ACTIVITY && chosen.id == "nap" && !s.paused && over == null) return NapScreen(s)
     val isWork = p.kind == Kind.WORK
     val accent = if (isWork) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
     var confirmEnd by remember { mutableStateOf(false) }

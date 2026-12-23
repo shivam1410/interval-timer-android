@@ -16,9 +16,7 @@ import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,15 +48,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.text.DateFormat
-import java.util.Date
 import kotlin.concurrent.thread
 
 private const val SKETCH_SEED_RELEASES = "https://github.com/shivam1410/sketchseed/releases/latest"
@@ -261,30 +255,6 @@ private fun listen(onLevel: (Float) -> Unit): () -> Unit {
         t.join(300)
         rec.stop()
         rec.release()
-    }
-}
-
-/** Power nap: near-black and still, so the screen can go off; the gong is the alarm. */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun NapScreen(s: Session) {
-    val dim = Color(0xFF8A8A8A)
-    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PicText("💤", fontSize = 56.sp)
-            Text("Sleep", color = dim, fontSize = 28.sp, fontWeight = FontWeight.Light)
-            Text("Gong at ${DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(s.endsAt))}", color = dim)
-            Text(
-                "Lock your phone.\nThe gong and vibration will wake you.",
-                color = dim.copy(alpha = 0.7f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall,
-            )
-            // Hold, not tap: the button appears where the Power nap chip was, so a stray tap must not end the nap.
-            Text(
-                "Hold to wake up now", color = dim,
-                modifier = Modifier.padding(top = 24.dp).clip(RoundedCornerShape(20.dp))
-                    .combinedClickable(onClick = {}, onLongClick = { Timer.skip() }).padding(horizontal = 20.dp, vertical = 12.dp),
-            )
-        }
     }
 }
 
