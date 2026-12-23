@@ -38,6 +38,12 @@ data class Habit(
     /** Day 1 is [start]. */
     fun dayOf(date: LocalDate) = ChronoUnit.DAYS.between(start, date).toInt() + 1
 
+    /**
+     * The plan day a routine does on [date]: past the last one it stays there, so that dose carries on. How
+     * long to keep going is the routine's business ([Routine.days]); a stretch inside one never runs out.
+     */
+    fun planDay(date: LocalDate) = dayOf(date).coerceIn(1, totalDays.coerceAtLeast(1))
+
     fun stageIndex(day: Int): Int? {
         if (day < 1) return null
         var end = 0

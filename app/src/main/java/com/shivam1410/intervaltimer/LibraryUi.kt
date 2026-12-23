@@ -309,7 +309,7 @@ private fun TagField(value: String, choices: List<String>, onChange: (String) ->
 }
 
 /**
- * Every 30-day plan you have running, in the Library beside everything else you can start. A row holds the
+ * Every plan of your own you have running, in the Library beside everything else you can start. A row holds the
  * whole arc — a cell per day, filled where it was done — so a plan you fell off is visible instead of silent.
  * Tapping opens the same doer the Home card uses, so it can be done from here without going looking.
  */
@@ -317,11 +317,13 @@ private fun TagField(value: String, choices: List<String>, onChange: (String) ->
 fun PlansShelf(onCatalogue: () -> Unit) {
     val habits by Habits.all.collectAsState()
     val items by Library.items.collectAsState()
-    val running = habits.filter { !it.ended }
+    // A stretch in a routine is done there and counted there; here are the ones with days of their own.
+    val inRoutines = habitsInRoutines(Routines.all.collectAsState().value)
+    val running = habits.filter { !it.ended && it.id !in inRoutines }
     val cs = MaterialTheme.colorScheme
     Text("PLANS", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 24.dp, bottom = 4.dp))
     Text(
-        if (running.isEmpty()) "A 30-day plan: the dose grows over the days, and what you did is kept."
+        if (running.isEmpty()) "Stretches go in your routines. Make your own to do one by itself."
         else "The dose grows over the days, and what you did is kept.",
         style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp),
     )
@@ -336,12 +338,12 @@ fun PlansShelf(onCatalogue: () -> Unit) {
         ) {
             Text("🤸", fontSize = 20.sp)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(if (running.isEmpty()) "Start a plan" else "Browse the catalogue", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Browse the stretches", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 // "7 plans" counted the shelf; this counts what is actually new to you.
                 val untried = untriedPlans(habits).size
                 Text(
-                    if (untried > 0) "${CATALOG.size} 30-day plans · $untried you haven't tried"
-                    else "${CATALOG.size} 30-day plans · make your own",
+                    if (untried > 0) "${CATALOG.size} stretches · $untried you haven't tried"
+                    else "${CATALOG.size} stretches · make your own",
                     style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
                 )
             }

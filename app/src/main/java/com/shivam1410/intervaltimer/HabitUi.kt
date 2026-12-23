@@ -63,10 +63,11 @@ private const val MOVE_REST_MS = 10_000
 /**
  * Doing [h] today ([stage] of [day]): the figure or your clip, sets × reps and the note, Completed and Start
  * (counts along with the figure). Shared by the Home card and a routine's habit step; [onDone] (routine)
- * runs once it's marked done, and there Completed moves on instead of toggling.
+ * runs once it's marked done, and there Completed moves on instead of toggling. [progress] shows how far through
+ * its own days it is; in a routine the routine counts those.
  */
 @Composable
-fun HabitDoer(h: Habit, items: List<LibraryItem>, stage: Stage, day: Int, onDone: (() -> Unit)? = null) {
+fun HabitDoer(h: Habit, items: List<LibraryItem>, stage: Stage, day: Int, progress: Boolean = true, onDone: (() -> Unit)? = null) {
     val item = items.firstOrNull { it.id == h.itemId && !it.deleted }
     val title = habitTitle(h, items)
     val today = LocalDate.now()
@@ -146,7 +147,7 @@ fun HabitDoer(h: Habit, items: List<LibraryItem>, stage: Stage, day: Int, onDone
         moves?.forEachIndexed { i, m -> Text("${i + 1}. ${m.name}", style = MaterialTheme.typography.bodyMedium) }
         // A new stage's note is bold on its first day, so the change doesn't go unnoticed.
         if (stage.note.isNotBlank()) Text(stage.note, fontWeight = if (h.isStageStart(day)) FontWeight.Bold else FontWeight.Normal)
-        LinearProgressIndicator({ day.toFloat() / h.totalDays }, Modifier.fillMaxWidth().padding(vertical = 4.dp))
+        if (progress) LinearProgressIndicator({ day.toFloat() / h.totalDays }, Modifier.fillMaxWidth().padding(vertical = 4.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val doneToday = today in h.done && onDone == null
             // Completed marks today (tap again to undo; in a routine it moves on); Start counts the reps with the figure.

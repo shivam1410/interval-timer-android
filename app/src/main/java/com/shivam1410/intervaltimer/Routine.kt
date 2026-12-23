@@ -18,6 +18,8 @@ data class Routine(
     val updatedAt: Long,
     val deleted: Boolean = false,
     val minutes: Int? = null, // how long it should take; null = no timer, just the steps
+    val days: Int? = null, // how many days to keep it up, counted from [start]; null = no end
+    val start: LocalDate? = null, // day 1 of [days]; null exactly when that is
 ) {
     /**
      * A timed routine runs on the quick-timer engine, so it is an activity like NSDR or a library item
@@ -28,6 +30,30 @@ data class Routine(
         id = "routine:$id", emoji = emoji, name = name, group = "Routine",
         hint = "${steps.size} steps", quickMin = minutes ?: DEFAULT_ROUTINE_MIN,
     )
+}
+
+/** The lengths the form offers; anything else is Custom. */
+val ROUTINE_LENGTHS = listOf(7, 21, 30)
+const val DEFAULT_ROUTINE_DAYS = 30
+
+/** Which day of its length [today] is (1 = the first; past the end it keeps counting), or null with no length. */
+fun routineDay(r: Routine, today: LocalDate): Int? =
+    if (r.days == null || r.start == null) null else java.time.temporal.ChronoUnit.DAYS.between(r.start, today).toInt() + 1
+
+/** Past its last day: no reminders, and its page asks what next. */
+fun routineOver(r: Routine, today: LocalDate): Boolean = r.days != null && (routineDay(r, today) ?: 0) > r.days
+
+/** [r] with a length of [days]. A first length counts from [today]; changing one keeps the days already behind you. */
+fun withLength(r: Routine, days: Int?, today: LocalDate): Routine =
+    r.copy(days = days, start = if (days == null) null else r.start ?: today)
+
+/**
+ * Catalogue stretches that were steps [before] and aren't [after]: they only live in a routine, so leaving it
+ * ends them. A habit you made yourself has a life of its own and is left alone.
+ */
+fun stretchesLeftOut(before: List<String>, after: List<String>, habits: List<Habit>): Set<String> {
+    val left = (before - after.toSet()).map(::stepOf).filterIsInstance<HabitStep>().map { it.habitId }.toSet()
+    return habits.filter { h -> h.id in left && !h.ended && h.isCatalogueStretch }.map { it.id }.toSet()
 }
 
 /** The length a routine's timer offers when none was picked. */
@@ -80,7 +106,8 @@ fun routineSteps(r: Routine): List<RoutineStep> = r.steps.map(::stepOf)
 /**
  * Where to open [r] today: the first step you still have to do. Habit steps already done today (and ones
  * whose habit is gone or ended) are behind you; a text or timer step is never tracked, so it always counts as to do.
- * Everything done gives [Routine.steps].size: the finished screen.
+ * Everything done gives [Routine.steps].size: the finished screen. That takes something done today: steps that
+ * are all gone are nothing done, not everything.
  */
 fun firstUndoneStep(r: Routine, habits: List<Habit>, today: LocalDate): Int {
     val steps = routineSteps(r)
@@ -88,13 +115,18 @@ fun firstUndoneStep(r: Routine, habits: List<Habit>, today: LocalDate): Int {
         when (st) {
             // A text or timer step keeps no record of its own, so it is always still to do.
             is TextStep, is ActivityStep -> true
-            is HabitStep -> habits.firstOrNull { it.id == st.habitId && !it.ended }?.let { today !in it.done && it.stageOn(it.dayOf(today)) != null } ?: false
+            is HabitStep -> stillToDo(st, habits, today)
         }
     }
-    return if (i < 0) steps.size else i
+    if (i >= 0) return i
+    val anyDone = steps.any { st -> st is HabitStep && habits.any { it.id == st.habitId && today in it.done } }
+    return if (anyDone) steps.size else 0
 }
 
-/** The line under a routine's name: "5 steps · 1 stretch · about 15 min". [minutes] null = no timer. */
+/** A stretch that exists and isn't done [today]. Its plan running out is no reason to skip it ([Habit.planDay]). */
+private fun stillToDo(st: HabitStep, habits: List<Habit>, today: LocalDate): Boolean =
+    habits.any { it.id == st.habitId && !it.ended && today !in it.done && it.stageOn(it.planDay(today)) != null }
+
 /**
  * How long a routine takes on a timer. A routine whose only step is a timer *is* that timer, so its
  * length is the step's — the routine's own timer would be a second clock over the top of the first.
@@ -104,6 +136,7 @@ fun routineMinutes(r: Routine): Int? =
         ?.let { it.minutes ?: stepActivity(it.activityId)?.quickMin }
         ?: r.minutes
 
+/** The line under a routine's name: "5 steps · 1 stretch · about 15 min". [minutes] null = no timer. */
 fun routineSummary(r: Routine, minutes: Int?): String {
     val stretches = routineSteps(r).count { it is HabitStep }
     return "${r.steps.size} ${if (r.steps.size == 1) "step" else "steps"}" +
@@ -173,9 +206,7 @@ fun routineDoneToday(r: Routine, habits: List<Habit>, today: LocalDate): Int? =
 
 /** Habit steps of [r] you could still do [today]. */
 fun stepsLeftToday(r: Routine, habits: List<Habit>, today: LocalDate): Int =
-    routineSteps(r).filterIsInstance<HabitStep>().count { st ->
-        habits.firstOrNull { it.id == st.habitId && !it.ended }?.let { today !in it.done && it.stageOn(it.dayOf(today)) != null } == true
-    }
+    routineSteps(r).filterIsInstance<HabitStep>().count { stillToDo(it, habits, today) }
 
 /** 494 -> "8:14". */
 fun fmtMinute(m: Int) = "%d:%02d".format(m / 60, m % 60)
@@ -183,11 +214,16 @@ fun fmtMinute(m: Int) = "%d:%02d".format(m / 60, m % 60)
 private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 private fun dec(s: String) = URLDecoder.decode(s, "UTF-8")
 
-/** One routine per line, "|"-separated; steps ";"-separated and every text URL-encoded, so no separator leaks. */
+/**
+ * One routine per line, "|"-separated; steps ";"-separated and every text URL-encoded, so no separator leaks.
+ * The length rides on the deleted flag ("0;30;2026-12-23") instead of taking a tenth field: older builds drop a
+ * line whose field count they don't know, but read this one as "not 1", so they keep the routine.
+ */
 fun encodeRoutines(all: List<Routine>): String = all.joinToString("\n") { r ->
     listOf(
         r.id, enc(r.emoji), enc(r.name), r.steps.joinToString(";", transform = ::enc), r.remindMin ?: -1,
-        r.done.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${it.value}" }, r.updatedAt, if (r.deleted) 1 else 0,
+        r.done.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${it.value}" }, r.updatedAt,
+        when { r.deleted -> "1"; r.days != null && r.start != null -> "0;${r.days};${r.start}"; else -> "0" },
         r.minutes ?: -1,
     ).joinToString("|")
 }
@@ -196,11 +232,13 @@ fun decodeRoutines(text: String?): List<Routine> =
     text.orEmpty().lines().mapNotNull { line ->
         val p = line.split("|")
         if (p.size != 8 && p.size != 9) return@mapNotNull null // 8 = written before routines could be timed
+        val flag = p[7].split(";")
         runCatching {
             Routine(
                 p[0], dec(p[1]), dec(p[2]), p[3].split(";").filter { it.isNotEmpty() }.map(::dec), p[4].toInt().takeIf { it >= 0 },
                 p[5].split(",").filter { it.isNotEmpty() }.associate { e -> e.split("=").let { LocalDate.parse(it[0]) to it[1].toInt() } },
-                p[6].toLong(), p[7] == "1", p.getOrNull(8)?.toInt()?.takeIf { it > 0 },
+                p[6].toLong(), flag[0] == "1", p.getOrNull(8)?.toInt()?.takeIf { it > 0 },
+                flag.getOrNull(1)?.toInt(), flag.getOrNull(2)?.let(LocalDate::parse),
             )
         }.getOrNull()
     }
@@ -217,7 +255,7 @@ fun nextRoutineAt(rs: List<Routine>, now: Long, zone: java.util.TimeZone = java.
     rs.filter { !it.deleted }.flatMap { r ->
         val m = r.remindMin ?: return@flatMap emptyList()
         val nudge = nextDaily(now, nudgeMin(m), zone).takeIf { dayOf(it, zone) !in r.done }
-        listOfNotNull(nextDaily(now, m, zone), nudge)
+        listOfNotNull(nextDaily(now, m, zone), nudge).filterNot { routineOver(r, dayOf(it, zone)) }
     }.minOrNull()
 
 // ponytail: a reminder after 23:30 nudges just after midnight and checks that new day's "done"; fine for one user.
@@ -227,12 +265,12 @@ private fun dayOf(at: Long, zone: java.util.TimeZone) = java.time.Instant.ofEpoc
 
 /** Routines whose nudge ([NUDGE_MIN] after the reminder) is for exactly [at] and that aren't done that day. */
 fun routineNudgeDue(rs: List<Routine>, at: Long, zone: java.util.TimeZone = java.util.TimeZone.getDefault()): List<Routine> =
-    rs.filter { r -> !r.deleted && dayOf(at, zone) !in r.done && r.remindMin?.let { nextDaily(at - 1, nudgeMin(it), zone) == at } == true }
+    rs.filter { r -> !r.deleted && !routineOver(r, dayOf(at, zone)) && dayOf(at, zone) !in r.done && r.remindMin?.let { nextDaily(at - 1, nudgeMin(it), zone) == at } == true }
 
 /** Routines whose reminder is for exactly [at], skipping deleted ones and ones already finished that day. */
 fun routineDue(rs: List<Routine>, at: Long, zone: java.util.TimeZone = java.util.TimeZone.getDefault()): List<Routine> {
     val day = java.time.Instant.ofEpochMilli(at).atZone(zone.toZoneId()).toLocalDate()
-    return rs.filter { r -> !r.deleted && day !in r.done && r.remindMin?.let { nextDaily(at - 1, it, zone) == at } == true }
+    return rs.filter { r -> !r.deleted && !routineOver(r, day) && day !in r.done && r.remindMin?.let { nextDaily(at - 1, it, zone) == at } == true }
 }
 
 /** One time on Settings › Habits & routines: the routines and the habits of their own set for [min] (null = Anytime). */

@@ -67,12 +67,14 @@ fun HabitCalendarScreen(habitId: String, onBack: () -> Unit) {
         }
         val todayN = h.dayOf(LocalDate.now())
         Text(
-            "Day ${todayN.coerceIn(1, h.totalDays)} of ${h.totalDays} · ${h.doneCount} done",
+            if (owner != null) "${h.done.size} ${if (h.done.size == 1) "day" else "days"} done"
+            else "Day ${todayN.coerceIn(1, h.totalDays)} of ${h.totalDays} · ${h.doneCount} done",
             color = cs.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp),
         )
-        PlanGrid(h, todayN) { d ->
+        // In a routine it carries on past its last planned day, so the days it was done there show too.
+        PlanGrid(h, todayN, days = if (owner != null) maxOf(h.totalDays, todayN) else h.totalDays) { d ->
             if (d < todayN) Habits.markDone(h.id, h.start.plusDays(d - 1L), h.start.plusDays(d - 1L) !in h.done)
-            else editing = d
+            else editing = d.coerceAtMost(h.totalDays) // past the plan, the last day's dose is the one in use
         }
         Text("Tap today or a later day to change it. Tap a past day to mark it done.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
         Spacer(Modifier.height(16.dp))
@@ -112,7 +114,7 @@ fun HabitCalendarScreen(habitId: String, onBack: () -> Unit) {
 
 /** Mon–Sun rows of day tiles from [h]'s start; [todayN] is outlined. */
 @Composable
-fun PlanGrid(h: Habit, todayN: Int, onDay: (Int) -> Unit) {
+fun PlanGrid(h: Habit, todayN: Int, days: Int = h.totalDays, onDay: (Int) -> Unit) {
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth()) {
         listOf("M", "T", "W", "T", "F", "S", "S").forEach {
@@ -121,7 +123,7 @@ fun PlanGrid(h: Habit, todayN: Int, onDay: (Int) -> Unit) {
     }
     // Rows start on the Monday of the start date's week; blanks before day 1 and after the last day.
     val lead = h.start.dayOfWeek.value - DayOfWeek.MONDAY.value
-    val cells = List(lead) { null } + (1..h.totalDays).toList()
+    val cells = List(lead) { null } + (1..days).toList()
     cells.chunked(7).forEach { week ->
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             week.forEach { d -> if (d == null) Spacer(Modifier.weight(1f)) else DayTile(h, d, todayN, Modifier.weight(1f)) { onDay(d) } }
@@ -144,7 +146,7 @@ private fun DayTile(h: Habit, d: Int, todayN: Int, modifier: Modifier, onClick: 
     Box(m.clickable(onClickLabel = if (d < todayN) "Mark day $d" else "Change day $d", onClick = onClick), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("${date.dayOfMonth}", style = MaterialTheme.typography.labelSmall, color = fg)
-            Text(if (done) "✓" else h.stageOn(d)?.let(::shortLabel).orEmpty(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1)
+            Text(if (done) "✓" else h.stageOn(d.coerceAtMost(h.totalDays))?.let(::shortLabel).orEmpty(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1)
         }
     }
 }

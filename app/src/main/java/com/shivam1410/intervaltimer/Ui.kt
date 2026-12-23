@@ -1031,7 +1031,7 @@ private fun TailCard(plan: List<Phase>, s: Session, now: Long, shown: List<Upcom
     if (after <= 0) return
     val endsAt = now + s.left(now).coerceAtLeast(0) + plan.drop(s.index + 1).sumOf { it.ms }
     val nextRoutine = Routines.all.collectAsState().value
-        .filterNot { it.deleted }.mapNotNull { r -> r.remindMin?.let { it to r } }
+        .filterNot { it.deleted || routineOver(it, java.time.LocalDate.now()) }.mapNotNull { r -> r.remindMin?.let { it to r } }
         .filter { it.first > minuteOfDay(now) }.minByOrNull { it.first }
     val dash = PathEffect.dashPathEffect(floatArrayOf(8f, 6f))
     Row(
@@ -1299,7 +1299,7 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
             val at = doneToday(r, today)
             add(
                 if (at != null) DayRow(at, r.emoji, r.name, "${r.steps.size} steps", "", true, "routine:${r.id}")
-                else DayRow(r.remindMin, r.emoji, r.name, routineSummary(r, routineMinutes(r)), "", false, "routine:${r.id}")
+                else DayRow(r.remindMin, r.emoji, r.name, if (routineOver(r, today)) "${r.days} days finished · tap to go again" else routineSummary(r, routineMinutes(r)), "", false, "routine:${r.id}")
             )
         }
         val inRoutines = habitsInRoutines(live)

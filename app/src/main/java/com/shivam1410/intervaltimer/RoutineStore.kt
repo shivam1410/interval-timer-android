@@ -117,13 +117,19 @@ object Routines {
     /** New routine when [r]'s id is unknown, otherwise an edit of it. */
     fun save(r: Routine) = replaceAll(mergeRoutines(all.value, listOf(r.copy(updatedAt = System.currentTimeMillis()))))
 
-    /** Puts habit [habitId] at the end of routine [id]; the routine's time is now when you do it. */
-    fun addHabit(id: String, habitId: String) = update(id) { it.copy(steps = it.steps + habitStep(habitId)) }
-
     /** Takes habit [habitId] out of routine [id] (the habit is ended separately). */
     fun removeHabit(id: String, habitId: String) = update(id) { r -> r.copy(steps = r.steps.filterNot { it == habitStep(habitId) }) }
 
     fun delete(id: String) = update(id) { it.copy(deleted = true) }
+
+    /** The same length again from today, its stretches back at their first day. */
+    fun startRound(r: Routine) {
+        save(r.copy(start = LocalDate.now()))
+        restartStretches(r)
+    }
+
+    fun restartStretches(r: Routine) =
+        Habits.restart(routineSteps(r).filterIsInstance<HabitStep>().map { it.habitId }.toSet())
 
     private fun update(id: String, change: (Routine) -> Routine) =
         replaceAll(all.value.map { if (it.id == id) change(it).copy(updatedAt = System.currentTimeMillis()) else it })

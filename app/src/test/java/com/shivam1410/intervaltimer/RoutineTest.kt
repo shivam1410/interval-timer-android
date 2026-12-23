@@ -243,4 +243,73 @@ class RoutineTest {
         assertEquals(10, routineMinutes(walk.copy(steps = listOf(actStep("walk"), "Stretch"))))
         assertEquals(null, routineMinutes(walk.copy(steps = listOf("Keys", "Wallet"), minutes = null)))
     }
+
+    // The bug: a routine of stretches whose 30 days were up ran through all of them in under a second.
+    private fun stretch(id: String, from: LocalDate, done: Set<LocalDate> = emptySet(), title: String = "Squats · Beginner") =
+        Habit(id, "", from, planFor(CATALOG.first { it.id == "squats" }, Level.BEGINNER), null, done, 1, title = title)
+
+    @Test fun aStretchInARoutineNeverRunsOut() {
+        val old = stretch("a", today.minusDays(40))
+        assertNull(old.stageOn(old.dayOf(today))) // its own thirty days are over
+        assertEquals("4 × 10", old.stageOn(old.planDay(today))?.let(::label)) // the last week's dose carries on
+        val routine = r().copy(steps = listOf(habitStep("a"), habitStep("b")))
+        val habits = listOf(old, stretch("b", today.minusDays(40)))
+        assertEquals(0, firstUndoneStep(routine, habits, today))
+        assertEquals(2, stepsLeftToday(routine, habits, today))
+    }
+
+    @Test fun aRoutineWhoseStretchesAreAllGoneIsNotFinished() {
+        val routine = r().copy(steps = listOf(habitStep("a"), habitStep("b")))
+        assertEquals(0, firstUndoneStep(routine, emptyList(), today))
+    }
+
+    @Test fun aRoutineHasALengthCountedFromItsStart() {
+        val week = r().copy(days = 7, start = today.minusDays(6))
+        assertEquals(7, routineDay(week, today))
+        assertFalse(routineOver(week, today)) // the last day is still a day
+        assertTrue(routineOver(week, today.plusDays(1)))
+        assertNull(routineDay(r(), today)) // no length: no count, and it never ends
+        assertFalse(routineOver(r(), today.plusDays(999)))
+    }
+
+    @Test fun pickingALengthStartsTheCountAndChangingItKeepsIt() {
+        val fresh = withLength(r(), 30, today)
+        assertEquals(30 to today, fresh.days to fresh.start)
+        val longer = withLength(fresh, 45, today.plusDays(10))
+        assertEquals(45 to today, longer.days to longer.start)
+        val open = withLength(longer, null, today.plusDays(10))
+        assertEquals(null to null, open.days to open.start)
+    }
+
+    @Test fun theLengthSurvivesStorageAndOlderBuildsStillReadTheLine() {
+        val timed = r().copy(days = 21, start = today, minutes = 15)
+        val gone = timed.copy(id = "g", deleted = true)
+        val line = encodeRoutines(listOf(timed))
+        assertEquals(listOf(timed), decodeRoutines(line))
+        // Older builds accept exactly 9 fields and read the eighth as deleted only when it is "1".
+        assertEquals(9, line.split("|").size)
+        assertFalse(line.split("|")[7] == "1")
+        assertEquals("1", encodeRoutines(listOf(gone)).split("|")[7])
+        assertTrue(decodeRoutines(encodeRoutines(listOf(gone))).single().deleted)
+    }
+
+    @Test fun aRoutinePastItsLengthStopsReminding() {
+        val utc = java.util.TimeZone.getTimeZone("UTC")
+        val at = java.time.Instant.parse("2026-11-12T07:30:00Z").toEpochMilli()
+        val nudge = at + NUDGE_MIN * 60_000L
+        val last = r().copy(days = 7, start = today.minusDays(6))
+        assertEquals(1, routineDue(listOf(last), at, utc).size)
+        assertEquals(nudge, nextRoutineAt(listOf(last), at, utc))
+        assertNull(nextRoutineAt(listOf(last), nudge, utc)) // tomorrow is past the end
+        val over = last.copy(start = today.minusDays(7))
+        assertEquals(emptyList<Routine>(), routineDue(listOf(over), at, utc))
+        assertEquals(emptyList<Routine>(), routineNudgeDue(listOf(over), nudge, utc))
+    }
+
+    @Test fun aCatalogueStretchThatLeavesItsRoutineEnds() {
+        val habits = listOf(stretch("a", today), stretch("b", today), stretch("own", today, title = "Squats"))
+        val before = listOf(habitStep("a"), habitStep("b"), habitStep("own"), "Water")
+        assertEquals(setOf("b"), stretchesLeftOut(before, listOf(habitStep("a"), "Water"), habits)) // your own "Squats" lives on
+        assertEquals(emptySet<String>(), stretchesLeftOut(before, before, habits))
+    }
 }

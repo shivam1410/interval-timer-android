@@ -69,15 +69,14 @@ fun SettingsScreen(s: Settings, start: String = "", onBack: () -> Unit) {
         else -> sub = ""
     }
     BackHandler { back() }
-    // A catalog plan and a habit's calendar are full screens with their own back arrow.
-    if (sub.startsWith("plan:")) return PlanScreen(sub.removePrefix("plan:"), onBack = { back() }) { if (start == "stretches") onBack() else sub = "habits" }
+    // A catalogue stretch and a habit's calendar are full screens with their own back arrow.
+    if (sub.startsWith("plan:")) return StretchScreen(sub.removePrefix("plan:")) { back() }
     if (sub.startsWith("habit:")) return HabitCalendarScreen(sub.removePrefix("habit:")) { back() }
     if (sub.startsWith("routine-cal:")) return RoutineCalendarScreen(sub.removePrefix("routine-cal:")) { back() }
     val title = when (sub) { "profile" -> "Profile"; "notifications" -> "Alerts and cues"; "toggl" -> "Toggl Track"; "habits" -> "Habits & routines"; "stretches" -> "Stretches"; "icon" -> "App icon"; else -> "Settings" }
     // The boards give each page a quiet line saying what is on it, not just its name.
-    val running = Habits.all.collectAsState().value.count { !it.ended }
     val subtitle = when (sub) {
-        "stretches" -> "${CATALOG.size} 30-day plans · $running running"
+        "stretches" -> "${CATALOG.size} to choose from"
         "habits" -> "Your day by time"
         "notifications" -> "Gong, lock screen, reminder, cues"
         else -> null
@@ -132,7 +131,7 @@ private fun SettingsList(open: (String) -> Unit) {
             Glyph { Text("🤸", fontSize = 25.sp) }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text("Stretches", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("${CATALOG.size} 30-day plans · make your own", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                Text("${CATALOG.size} to add to a routine · make your own", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
         }
         }
