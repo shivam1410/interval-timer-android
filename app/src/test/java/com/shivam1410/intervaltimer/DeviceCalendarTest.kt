@@ -52,11 +52,15 @@ class DeviceCalendarTest {
 
     @Test fun theTitlePicksThePicture() {
         mapOf(
-            "Conversation AI Standup" to "🗣️", "Zoom call — Text AI Standup" to "🗣️", "LUNCH with Sam" to "🥗", "Priya / Alex 1:1" to "👤",
-            "Flight to Delhi" to "✈️", "Sprint planning" to "🗺️", "Design reviews" to "🔍", "Zoom call" to "📞", "Sketch" to "✏️", "Music class" to "🎵", "Evening walk" to "🚶",
+            "LUNCH with Sam" to "🍛", "Team breakfast" to "🍳", "Dinner" to "🍲",
+            "Flight to Delhi" to "✈️", "Sprint planning" to "🗺️", "Design reviews" to "🔍", "Sketch" to "✏️", "Music class" to "🎵", "Evening walk" to "🚶",
             "Mum's birthday dinner" to "🎂",
         ).forEach { (title, picture) -> assertEquals(title, picture, eventPicture(title)) }
     }
+
+    @Test fun meetingsKeepTheDate() =
+        listOf("Zoom call", "Team meeting", "Weekly sync", "Interview: Android", "Priya / Alex 1:1", "One on one", "Text AI Standup", "Scrum", "Daily")
+            .forEach { assertEquals(it, null, eventPicture(it)) }
 
     /** A word inside another word is not that word, and an unknown title keeps the date. */
     @Test fun otherTitlesKeepTheDate() =

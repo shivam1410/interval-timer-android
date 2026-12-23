@@ -52,7 +52,8 @@ fun DayEvent.over(now: Long) = end <= now
 /** Ticked the first time you turn it on; a calendar that turns up later waits to be ticked. */
 fun firstPick(calendars: List<PhoneCalendar>): Set<Long> = calendars.filter { it.visible }.map { it.id }.toSet()
 
-/** What an event is, going by its title: the first line with a word in it wins, so the vaguest come last. */
+/** What an event is, going by its title: the first line with a word in it wins. Meetings of
+ * every kind (calls, standups, 1:1s, interviews) are left out on purpose: they keep the date. */
 private val PICTURES = listOf(
     "🎂" to "birthday|anniversary",
     "✈️" to "flight|airport|travel|trip",
@@ -69,18 +70,16 @@ private val PICTURES = listOf(
     activity("stretch").emoji to "stretch|stretches|stretching|yoga|pilates",
     activity("exercise").emoji to "exercise",
     "🏋️" to "gym|workout",
-    "🥗" to "lunch|dinner|breakfast|brunch",
+    "🍳" to "breakfast|brunch",
+    "🍛" to "lunch",
+    "🍲" to "dinner|supper",
     "☕" to "coffee|tea|chai",
     "🎉" to "(?<!third[ -])party|celebration",
-    "🎤" to "interview",
-    "🗣️" to "standup|stand-up|stand up|scrum|daily",
-    "👤" to "1:1|1-1|1on1|1-on-1|one on one|one-on-one",
     "🗺️" to "planning|grooming|refinement|roadmap",
     "🖥️" to "demo|presentation|townhall|town hall|all hands|all-hands",
     "🔍" to "review|retro|retrospective",
     "🎓" to "training|workshop|webinar|class|course",
     "🎧" to "focus|focus time|deep work",
-    "📞" to "call|zoom|meeting|meet|sync|huddle|catch up|catch-up",
 ).map { (picture, words) -> picture to Regex("(?<![\\p{L}\\p{N}])(?:$words)s?(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE) }
 
 /** Null: the title doesn't say, and the page shows the date. */

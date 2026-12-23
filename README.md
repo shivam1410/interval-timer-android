@@ -102,7 +102,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   your routines in Home's day, struck through once they have ended; tap one to open it in your calendar app. Tick which calendars to
   show: it starts with the ones showing in your calendar app, and one added later waits to be ticked. An
   event is a calendar page with its calendar's colour on top and today's date, or a picture when its title says what
-  it is (lunch, a 1:1, a flight, music, a sketch). All-day
+  it is (lunch, a flight, music, a sketch). All-day
   events and ones you declined stay out. It only reads (Android asks you once), keeps no copy and sends nothing; the ticks stay on this phone
 - **OpenAI** (Settings, optional): paste an OpenAI API key to have figures drawn for your own stretches. The key is
   stored encrypted on the phone, never synced or backed up. Each try sends the stretch's name, how to do it, whether
