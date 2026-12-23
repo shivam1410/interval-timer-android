@@ -144,7 +144,7 @@ private fun SettingsList(open: (String) -> Unit) {
             }
         }
         Entry(open = { open("calendar") }) {
-            Glyph { Text("📅", fontSize = 25.sp) }
+            Glyph { CalendarPage(cs.primary) }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text("Calendar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(calendarLine(), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)

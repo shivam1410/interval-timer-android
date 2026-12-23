@@ -1314,7 +1314,7 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
             )
         }
         events.forEach { e ->
-            add(DayRow(e.minuteOn(today, java.time.ZoneId.systemDefault()), "📅", e.title, e.calendar, fmtDur(e.end - e.begin), e.over(now), event = e))
+            add(DayRow(e.minuteOn(today, java.time.ZoneId.systemDefault()), "", e.title, e.calendar, fmtDur(e.end - e.begin), e.over(now), event = e))
         }
     }.sortedWith(compareBy(nullsLast()) { it.at })
     if (rows.isEmpty()) return
@@ -1365,7 +1365,7 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
                     Box(
                         Modifier.size(32.dp).clip(RoundedCornerShape(12.dp)).background(cs.surfaceContainerHighest),
                         contentAlignment = Alignment.Center,
-                    ) { Text(r.glyph, fontSize = 15.sp) }
+                    ) { if (r.event != null) CalendarPage(calendarColor(r.event.color), eventPicture(r.name)) else Text(r.glyph, fontSize = 15.sp) }
                     Column(Modifier.weight(1f)) {
                         Text(
                             r.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,

@@ -16,7 +16,7 @@ class DeviceCalendarTest {
         LocalDateTime.of(2026, 12, day, hour, min).atZone(india).toInstant().toEpochMilli()
 
     private fun event(begin: Long, end: Long, allDay: Boolean = false, declined: Boolean = false, calendar: Long = 1) =
-        DayEvent(7, calendar, "Standup", "Work", begin, end, allDay, declined)
+        DayEvent(7, calendar, "Standup", "Work", 0, begin, end, allDay, declined)
 
     private fun shown(e: DayEvent, picked: Set<Long> = setOf(1)) = eventsOn(listOf(e), today, india, picked).isNotEmpty()
 
@@ -49,6 +49,18 @@ class DeviceCalendarTest {
         assertFalse(e.over(at(24, 10, 30)))
         assertTrue(e.over(at(24, 11)))
     }
+
+    @Test fun theTitlePicksThePicture() {
+        mapOf(
+            "Conversation AI Standup" to "🗣️", "Zoom call — Text AI Standup" to "🗣️", "LUNCH with Sam" to "🥗", "Priya / Alex 1:1" to "👤",
+            "Flight to Delhi" to "✈️", "Sprint planning" to "🗺️", "Design reviews" to "🔍", "Zoom call" to "📞", "Sketch" to "✏️", "Music class" to "🎵", "Evening walk" to "🚶",
+            "Mum's birthday dinner" to "🎂",
+        ).forEach { (title, picture) -> assertEquals(title, picture, eventPicture(title)) }
+    }
+
+    /** A word inside another word is not that word, and an unknown title keeps the date. */
+    @Test fun otherTitlesKeepTheDate() =
+        listOf("Quarterly numbers", "Team steak night", "Already done", "Musical chairs", "Start of sprint", "Third-party access", "Recall the files", "Release 11:15", "(No title)", "").forEach { assertEquals(it, null, eventPicture(it)) }
 
     @Test fun startsWithTheCalendarsShowingOnThePhone() {
         val all = listOf(PhoneCalendar(1, "Work", "a", 0, true), PhoneCalendar(2, "Holidays", "a", 0, false))
