@@ -82,10 +82,10 @@ fun HabitDoer(h: Habit, items: List<LibraryItem>, stage: Stage, day: Int, progre
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val baseDemo = h.demoOn(day, title)
         val moves = baseDemo?.let { CIRCUITS[it] }
-        val ownFigure = rememberFigure(h.ownId?.let(OwnStretches::find)?.figure.orEmpty())
+        val figure = rememberFigure(h.ownId?.let(OwnStretches::find)?.figure ?: baseDemo?.let { FIGURES[it] }.orEmpty())
         val clip = h.clipOn(day, item?.clip.orEmpty())
         val counting = countStart != null
-        val c = countAt(elapsed, stage, repMs = ownFigure?.loopMs?.toInt() ?: baseDemo?.let { DEMOS[it]?.loopMs } ?: 2000, restMs = if (moves != null) MOVE_REST_MS else REST_MS)
+        val c = countAt(elapsed, stage, repMs = figure?.loopMs?.toInt() ?: baseDemo?.let { DEMOS[it]?.loopMs } ?: 2000, restMs = if (moves != null) MOVE_REST_MS else REST_MS)
         // While counting a circuit, the figure is this set's move (the next one during the rest).
         val demo = baseDemo?.let { if (countStart != null) moveDemo(it, if (c.resting) c.set + 1 else c.set) else it }
         fun moveName(set: Int) = moves?.getOrNull(set - 1)?.name

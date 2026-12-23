@@ -165,14 +165,20 @@ class FigureTest {
     /** Real answers from a model (src/test/resources/figures.json): they all read, and the frames go to build/figures.json for a look. */
     @Test fun realAnswersDraw() {
         val all = org.json.JSONArray(requireNotNull(javaClass.getResource("/figures.json")).readText())
-        val figures = (0 until all.length()).map { fig(all.getJSONObject(it).toString()) }
+        drawsSmoothly((0 until all.length()).map { all.getJSONObject(it).toString() }, "figures")
+    }
+
+    @Test fun theCataloguesFiguresDraw() = drawsSmoothly(FIGURES.values.toList(), "catalogue")
+
+    private fun drawsSmoothly(recipes: List<String>, file: String) {
+        val figures = recipes.map(::fig)
         val frames = figures.map { f -> (0L until f.loopMs step 40).map(f::at) }
         fun line(b: Bone) = listOf(b.from.x, b.from.y, b.to.x, b.to.y, if (b.accent) 2 else if (b.far) 1 else 0).joinToString(",", "[", "]")
         val js = figures.indices.joinToString(",", "[", "]") { i ->
             "{\"wall\":${figures[i].wallX},\"r\":${HEAD_R * frames[i][0].scale},\"f\":" + frames[i].joinToString(",", "[", "]") { n ->
                 "[${n.p(Body.HEAD).x},${n.p(Body.HEAD).y},${n.bones.joinToString(",", "[", "]", transform = ::line)}]" } + "}"
         }
-        java.io.File("build/figures.json").writeText(js)
+        java.io.File("build/$file.json").writeText(js)
         val jumps = figures.flatMapIndexed { i, f ->
             // A jerk, not just a fast leg: one frame's step much longer than the one before it.
             frames(f).windowed(3).flatMapIndexed { n, (a, b, c) -> a.joints.keys.map { "figure ${i + 1} $it at ${n * 16} ms" to dist(b.p(it), c.p(it)) - dist(a.p(it), b.p(it)) } }

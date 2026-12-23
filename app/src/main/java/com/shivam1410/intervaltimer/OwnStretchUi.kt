@@ -145,7 +145,7 @@ fun OwnStretchForm(id: String?, onBack: () -> Unit, onSaved: (String) -> Unit) {
                     Text(if (shown) "Make a figure instead" else "Make a figure")
                 }
                 Text(
-                    if (name.isBlank()) "Give it a name first. The figure is drawn from that and how to do it." else "Drawn by Claude from the name and how to do it.",
+                    if (name.isBlank()) "Give it a name first. The figure is drawn from that and how to do it." else "Drawn by OpenAI from the name and how to do it.",
                     Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
                 )
             }
@@ -198,17 +198,17 @@ fun DeleteStretchDialog(s: OwnStretch, onDismiss: () -> Unit) {
     )
 }
 
-/** Settings › Claude: the key that lets the stretch form draw figures. */
+/** Settings › OpenAI: the key that lets the stretch form draw figures. */
 @Composable
-fun ClaudeSection() {
+fun OpenAiSection() {
     val hasKey by FigureAi.hasKey.collectAsState()
     val cs = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val web = LocalUriHandler.current
     Section("API KEY") {
         Text(
-            "With a key, Claude can draw the moving figure for a stretch you make. Each try should cost well under a cent, billed to your " +
-                "Anthropic account. It is sent only what is in the stretch's form.",
+            "With a key, OpenAI can draw the moving figure for a stretch you make. Each try costs a small fraction of a cent, billed to your " +
+                "OpenAI account. It is sent only what is in the stretch's form.",
             style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
         )
         if (hasKey) {
@@ -219,7 +219,7 @@ fun ClaudeSection() {
             var busy by remember { mutableStateOf(false) }
             var error by remember { mutableStateOf("") }
             OutlinedTextField(
-                key, { key = it.trim() }, Modifier.fillMaxWidth(), label = { Text("Claude API key") }, singleLine = true, shape = FieldShape,
+                key, { key = it.trim() }, Modifier.fillMaxWidth(), label = { Text("OpenAI API key") }, singleLine = true, shape = FieldShape,
                 visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             )
             if (error.isNotEmpty()) Text(error, style = MaterialTheme.typography.bodySmall, color = cs.error)
@@ -231,7 +231,7 @@ fun ClaudeSection() {
                         busy = false
                     }
                 }, enabled = key.isNotEmpty() && !busy) { Text(if (busy) "Checking…" else "Save") }
-                TextButton({ web.openUri("https://platform.claude.com/settings/keys") }) { Text("Get a key") }
+                TextButton({ web.openUri("https://platform.openai.com/api-keys") }) { Text("Get a key") }
             }
         }
     }

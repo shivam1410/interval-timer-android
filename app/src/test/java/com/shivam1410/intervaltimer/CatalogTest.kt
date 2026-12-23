@@ -42,8 +42,8 @@ class CatalogTest {
         val plan = planFor(entry("tib-raises"), Level.BEGINNER)
         assertEquals("tib-raise", h(plan).demoOn(8, ""))
         assertEquals("tib-raise-lean", h(plan).demoOn(15, ""))
-        CATALOG.flatMap { e -> planFor(e, Level.BEGINNER).map { it.demo } }.toSet().forEach { assertTrue("animation for $it", DEMOS.containsKey(it) || CIRCUITS.containsKey(it)) }
-        assertEquals(listOf("tib-raises", "calf-raises", "wall-push", "supraspinatus", "wall-sit", "glute-bridge", "squats"), CATALOG.map { it.id })
+        CATALOG.flatMap { e -> planFor(e, Level.BEGINNER).map { it.demo } }.toSet().forEach { assertTrue("animation for $it", DEMOS.containsKey(it) || CIRCUITS.containsKey(it) || FIGURES.containsKey(it)) }
+        assertEquals(listOf("tib-raises", "calf-raises", "wall-push", "supraspinatus", "wall-sit", "glute-bridge", "squats") + FIGURES.keys, CATALOG.map { it.id })
     }
 
     // The shelf offers what is new to you: a plan you started at any level is no longer untried.
