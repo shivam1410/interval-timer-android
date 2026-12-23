@@ -312,4 +312,18 @@ class RoutineTest {
         assertEquals(setOf("b"), stretchesLeftOut(before, listOf(habitStep("a"), "Water"), habits)) // your own "Squats" lives on
         assertEquals(emptySet<String>(), stretchesLeftOut(before, before, habits))
     }
+
+    // Dragging a step by its handle: it lands where its middle passes the middle of a neighbour.
+    @Test fun aDraggedStepLandsWhereItIsDropped() {
+        val h = listOf(60, 60, 80, 60)
+        assertEquals(1, dropIndex(h, 1, 0f))
+        assertEquals(1, dropIndex(h, 1, 39f)) // not yet past the middle of the 80 below
+        assertEquals(2, dropIndex(h, 1, 41f))
+        assertEquals(3, dropIndex(h, 1, 111f)) // past all of the 80 and half the 60 after it
+        assertEquals(3, dropIndex(h, 1, 9_999f)) // off the end is the end
+        assertEquals(0, dropIndex(h, 1, -31f))
+        assertEquals(0, dropIndex(h, 3, -9_999f))
+        assertEquals(listOf("b", "c", "a"), listOf("a", "b", "c").moved(0, 2))
+        assertEquals(listOf("c", "a", "b"), listOf("a", "b", "c").moved(2, 0))
+    }
 }
