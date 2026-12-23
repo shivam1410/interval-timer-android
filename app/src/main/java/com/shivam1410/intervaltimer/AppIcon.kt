@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 data class AppIconOption(val id: String, val label: String)
 
 val APP_ICONS = listOf(
+    AppIconOption("flat", "Flat gong"),
     AppIconOption("classic", "Gong (classic)"),
     AppIconOption("night", "Gong at night"),
     AppIconOption("ripple", "Gong ripples"),

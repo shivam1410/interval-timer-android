@@ -226,7 +226,7 @@ object Timer {
     }
 
     /**
-     * NSDR / nap / stretch (20 min) are chosen for one break only; every new break starts back on a
+     * NSDR / stretch (20 min) are chosen for one break only; every new break starts back on a
      * regular activity, so the workday's planned end time isn't stretched by the last pick.
      */
     private fun resetFixedActivity() {
@@ -308,7 +308,7 @@ object Timer {
         val s = session.value
         val before = plan
         saveSettings(settings.value.copy(activity = id))
-        // NSDR / power nap are 20 min: if the activity is already running, stretch or shrink it now.
+        // NSDR is 20 min: if the activity is already running, stretch or shrink it now.
         // The stretch so far is closed under the old activity, so History credits each one its own time.
         val after = s.takeIf { it.running(before) && before[it.index].kind == Kind.ACTIVITY }?.let { resize(close(before, it, now()), plan[it.index].ms - before[it.index].ms) } ?: s
         if (after.running(plan)) commit(after, null)

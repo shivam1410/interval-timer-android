@@ -178,17 +178,15 @@ fun Root(now: Long) {
         routine?.let { autoStart = Routines.startRequested; page = "routine:$it"; Routines.requested.value = null }
     }
 
-    // Power nap goes fully black, status bar included, with light status icons.
-    val napping = session.running(plan) && !session.paused && plan[session.index].kind == Kind.ACTIVITY && (session.quick ?: settings.activity) == "nap"
     val view = LocalView.current
     val dark = isSystemInDarkTheme()
     SideEffect {
         (view.context as? android.app.Activity)?.window?.let {
-            WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = !napping && !dark
+            WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = !dark
         }
     }
 
-    Column(Modifier.fillMaxSize().background(if (napping) Color.Black else Color.Transparent).systemBarsPadding()) {
+    Column(Modifier.fillMaxSize().systemBarsPadding()) {
         // Settings › Profile has its own Install button and progress under App updates; don't repeat them on top.
         if (page != "settings") {
             update?.let { tag ->

@@ -465,4 +465,11 @@ class EngineTest {
         assertEquals(420, minsLeftOfDay(23 * 60, 1320, 360))  // an hour in
         assertEquals(480, minsLeftOfDay(7 * 60, 1320, 360))   // just after it ended: tonight still fits
     }
+
+    @Test fun powerNapIsGoneButWhatYouHadStillWorks() {
+        assertTrue("nap" !in QUICK && ACTIVITIES.none { it.id == "nap" })
+        assertEquals("nsdr", activity("nap").id)         // a break set to it
+        assertEquals("nsdr", stepActivity("nap")?.id)    // a routine step
+        assertEquals("💤 Power nap", activityLabel("nap")) // the past stays what it was
+    }
 }
