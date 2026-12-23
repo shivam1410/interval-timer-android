@@ -172,7 +172,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   merges across phones. Without sign-in it all stays local; Android's built-in Google backup
   still covers settings and history
 - **Making a routine** is a page, not a cramped dialog: **what it is** (icon and name), **what it asks
-  of you** (the steps, in order, each wearing its kind — TICK, STRETCH or TIMER) and **remind me**, with **for how long** (its days) between the last two.
+  of you** (the steps, each wearing its kind — TICK, STRETCH or TIMER — dragged into order by the six dots in front) and **remind me**, with **for how long** (its days) between the last two.
   Three buttons add a step — **Tick off**, **Stretch**, **Timer** — and Stretch and Timer go straight
   to what you are picking. The reminder is one row that sets or clears the time — no switch to find twice
 - **A routine of one timer is that timer**: adding a timer step asks how long you want it for (tap the

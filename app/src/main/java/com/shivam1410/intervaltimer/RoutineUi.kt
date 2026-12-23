@@ -1,12 +1,15 @@
 package com.shivam1410.intervaltimer
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +44,18 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.zIndex
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -554,7 +569,7 @@ private fun RoutineClock(session: Session) {
 }
 
 /**
- * Name, emoji, steps (edit, add, remove, move up), how many days and a daily reminder; Save, Delete or Cancel.
+ * Name, emoji, steps (edit, add, remove, drag to reorder), how many days and a daily reminder; Save, Delete or Cancel.
  * [adding]: a stretch picked in the catalogue, so the form opens asking its level.
  */
 @Composable
@@ -719,16 +734,43 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
                         Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
+                    // The list keeps its order until the finger lifts; meanwhile the rows only look moved.
+                    // ponytail: the page doesn't scroll itself while dragging; add that if routines outgrow a screen.
+                    val heights = remember { mutableStateMapOf<Int, Int>() }
+                    var dragged by remember { mutableStateOf<Int?>(null) }
+                    var dragY by remember { mutableFloatStateOf(0f) }
+                    fun landing(from: Int) = dropIndex(steps.indices.map { heights[it] ?: 0 }, from, dragY)
                     steps.forEachIndexed { i, st ->
+                        val from = dragged
+                        val aside = when {
+                            from == null || i == from -> 0
+                            i in (from + 1)..landing(from) -> -(heights[from] ?: 0)
+                            i in landing(from) until from -> heights[from] ?: 0
+                            else -> 0
+                        }
+                        // Slides aside while dragging; on the drop the list itself changes, so it must not animate back.
+                        val slide by animateFloatAsState(aside.toFloat(), if (from == null) snap() else spring(), label = "step")
                         val parsed = stepOf(st)
                         val hs = parsed as? HabitStep
                         val asStep = parsed as? ActivityStep
                         Row(
-                            Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp))
-                                .background(cs.surface).border(1.dp, cs.outlineVariant, RoundedCornerShape(14.dp))
-                                .padding(start = 11.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
+                            Modifier.zIndex(if (i == from) 1f else 0f)
+                                .graphicsLayer { translationY = if (i == from) dragY else if (from == null) 0f else slide }
+                                .onSizeChanged { heights[i] = it.height }
+                                .fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp))
+                                .background(if (i == from) cs.surfaceContainerHighest else cs.surface)
+                                .border(1.dp, if (i == from) cs.primary else cs.outlineVariant, RoundedCornerShape(14.dp))
+                                .padding(end = 2.dp, top = 4.dp, bottom = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            DragHandle(
+                                i, steps.size,
+                                onStart = { dragged = i; dragY = 0f },
+                                onDrag = { dragY += it },
+                                onEnd = { dragged?.let { steps = steps.moved(it, landing(it)) }; dragged = null; dragY = 0f },
+                                onCancel = { dragged = null; dragY = 0f },
+                                onMove = { to -> steps = steps.moved(i, to) },
+                            )
                             // The kind as a chip, so a routine you come back to in a month explains itself.
                             when {
                                 asStep != null -> {
@@ -763,11 +805,6 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
                                     )
                                 }
                             }
-                            // Up only meant sending the first step to the bottom of six took five taps the
-                            // wrong way round. The arrow you need is the one pointing where you are going.
-                            // Compact: three 48dp buttons left the step itself a third of the row.
-                            if (i > 0) RowButton("↑") { steps = steps.toMutableList().apply { add(i - 1, removeAt(i)) }.toList() }
-                            if (i < steps.lastIndex) RowButton("↓") { steps = steps.toMutableList().apply { add(i + 1, removeAt(i)) }.toList() }
                             RowButton("×") { steps = steps.filterIndexed { j, _ -> j != i } }
                         }
                     }
@@ -780,12 +817,12 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
                     }
 
                     FormLabel("FOR HOW LONG")
-                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         ROUTINE_LENGTHS.forEach { d ->
-                            FilterChip(!customDays && days == d, { days = d; customDays = false }, { Text("$d days") })
+                            LengthChip("$d days", !customDays && days == d, Modifier.weight(1f)) { days = d; customDays = false }
                         }
-                        FilterChip(customDays, { customDays = true; days = days ?: DEFAULT_ROUTINE_DAYS }, { Text("Custom") })
-                        FilterChip(days == null, { days = null; customDays = false }, { Text("No end") })
+                        LengthChip("Custom", customDays, Modifier.weight(1f)) { customDays = true; days = days ?: DEFAULT_ROUTINE_DAYS }
+                        LengthChip("No end", days == null, Modifier.weight(1f)) { days = null; customDays = false }
                     }
                     if (customDays) Stepper("Days", days ?: DEFAULT_ROUTINE_DAYS, "", 1..365) { days = it }
 
@@ -867,6 +904,45 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
             confirmButton = { TextButton({ levelFor = null }) { Text("Cancel") } },
         )
     }
+}
+
+/** One of the five lengths, an equal share of one line. */
+@Composable
+private fun LengthChip(text: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Box(
+        modifier.height(36.dp).clip(RoundedCornerShape(8.dp))
+            .background(if (selected) cs.secondaryContainer else Color.Transparent)
+            .border(1.dp, if (selected) Color.Transparent else cs.outlineVariant, RoundedCornerShape(8.dp))
+            .selectable(selected, role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false,
+            color = if (selected) cs.onSecondaryContainer else cs.onSurfaceVariant,
+        )
+    }
+}
+
+/** Six dots to drag step [i] of [count] by; a screen reader gets Move up and Move down instead. */
+@Composable
+private fun DragHandle(
+    i: Int, count: Int, onStart: () -> Unit, onDrag: (Float) -> Unit, onEnd: () -> Unit, onCancel: () -> Unit, onMove: (Int) -> Unit,
+) {
+    Box(
+        Modifier.size(width = 36.dp, height = 48.dp)
+            .pointerInput(i, count) {
+                detectVerticalDragGestures({ onStart() }, onEnd, onCancel) { change, dy -> change.consume(); onDrag(dy) }
+            }
+            .semantics {
+                contentDescription = "Reorder step ${i + 1}"
+                customActions = listOfNotNull(
+                    if (i > 0) CustomAccessibilityAction("Move up") { onMove(i - 1); true } else null,
+                    if (i < count - 1) CustomAccessibilityAction("Move down") { onMove(i + 1); true } else null,
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) { Icon(painterResource(R.drawable.ic_drag), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
 }
 
 /** A small square control at the end of a step row. */

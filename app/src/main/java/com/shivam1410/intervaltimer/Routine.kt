@@ -32,6 +32,18 @@ data class Routine(
     )
 }
 
+/** This list with the item at [from] moved to [to], the rest closing up behind it. */
+fun <T> List<T>.moved(from: Int, to: Int): List<T> = toMutableList().apply { add(to, removeAt(from)) }
+
+/** Where row [from], dragged [dy] px, would land among rows of [heights]: it takes a place once past that row's middle. */
+fun dropIndex(heights: List<Int>, from: Int, dy: Float): Int {
+    var to = from
+    var edge = 0f // how far the dragged row travels to clear the rows passed so far
+    while (dy > 0 && to < heights.lastIndex && dy > edge + heights[to + 1] / 2f) edge += heights[++to]
+    while (dy < 0 && to > 0 && -dy > edge + heights[to - 1] / 2f) edge += heights[--to]
+    return to
+}
+
 /** The lengths the form offers; anything else is Custom. */
 val ROUTINE_LENGTHS = listOf(7, 21, 30)
 const val DEFAULT_ROUTINE_DAYS = 30
