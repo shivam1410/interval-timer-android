@@ -296,7 +296,8 @@ private fun Setup(
                 TodayThread(now, onRoutine, onHabit)
                 Spacer(Modifier.height(16.dp))
             }
-            Button(
+            // One timer at a time: during a workday this could only offer to end it.
+            if (mini.quick != null) Button(
                 onLibrary, Modifier.fillMaxWidth().padding(vertical = 14.dp).height(72.dp),
                 shape = RoundedCornerShape(20.dp),
             ) { Text("+  Start something", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
