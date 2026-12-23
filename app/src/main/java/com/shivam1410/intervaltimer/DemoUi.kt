@@ -26,11 +26,12 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** A stretch of yours ([ownDemo]), or a built-in movement demo ([DEMOS]) looping on a Canvas in theme colours; a circuit ([CIRCUITS]) plays its moves in turn; nothing if [id] is unknown. */
+/** A stretch of yours ([ownDemo]), or a built-in movement demo ([DEMOS], [FIGURES]) looping on a Canvas in theme colours; a circuit ([CIRCUITS]) plays its moves in turn; nothing if [id] is unknown. */
 @Composable
 fun MovementDemo(id: String, height: Dp = 200.dp, clockMs: Long? = null) {
     val own = ownIdOf(id)
     if (own != null) return OwnMedia(own, height, clockMs)
+    FIGURES[id]?.let { return FigureDemo(it, height, clockMs) }
     val circuit = CIRCUITS[id]
     if (circuit == null && DEMOS[id] == null) return
     val cs = MaterialTheme.colorScheme
@@ -94,7 +95,7 @@ fun rememberFigure(recipe: String): Figure? = produceState<Figure?>(null, recipe
     }
 }.value
 
-/** A figure made for a stretch of yours (Figure.kt), looping in the look of the built-in ones. */
+/** A figure drawn from a recipe (Figure.kt), looping in the look of the built-in ones. */
 @Composable
 fun FigureDemo(recipe: String, height: Dp = 200.dp, clockMs: Long? = null) {
     val figure = rememberFigure(recipe)

@@ -11,10 +11,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.GeneralSecurityException
 
-// Asking Claude for a figure (FigureRecipe.kt). The request and the reading of its answer are pure, unit-tested in
+// Asking OpenAI for a figure (FigureRecipe.kt). The request and the reading of its answer are pure, unit-tested in
 // FigureApiTest; FigureAi below holds your key and makes the call.
 
-private const val MODEL = "claude-haiku-5-5" // the cheapest one, and good enough at this (figures.json in the tests)
+private const val MODEL = "gpt-6-luna" // the cheapest one: 12 of 14 stretches right on the first try, about $0.0005 each
 private const val MAX_TOKENS = 16_000 // its thinking counts too; a figure itself is about 500
 
 /** What is asked for; [previous] and [wrong] when a figure is being put right. */
@@ -31,8 +31,8 @@ fun figureRequest(a: FigureAsk): String {
         a.previous.takeIf { it.isNotBlank() }?.let { "Your last answer: $it" },
         a.wrong.takeIf { it.isNotBlank() }?.let { "What is wrong with it: $it\nReply with the whole corrected JSON object." },
     ).joinToString("\n")
-    return JSONObject().put("model", MODEL).put("max_tokens", MAX_TOKENS).put("system", FIGURE_PROMPT)
-        .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", text))).toString()
+    return JSONObject().put("model", MODEL).put("max_output_tokens", MAX_TOKENS).put("store", false) // or OpenAI keeps the answer
+        .put("instructions", FIGURE_PROMPT).put("input", text).toString()
 }
 
 private const val TRY_AGAIN = "That didn't come out as a figure. Try again."
@@ -42,12 +42,10 @@ fun figureAnswer(code: Int, body: String): String {
     if (code !in 200..299) throw FigureFailed(refusedBy(code, body))
     try {
         val o = JSONObject(body)
-        when (o.optString("stop_reason")) {
-            "refusal" -> throw FigureFailed("Claude wouldn't draw this one. Try other words for it.")
-            "max_tokens" -> throw FigureFailed(TRY_AGAIN)
-        }
-        val parts = o.getJSONArray("content")
-        val text = (0 until parts.length()).map(parts::getJSONObject).filter { it.optString("type") == "text" }.joinToString("") { it.getString("text") }
+        if (o.optString("status") != "completed") throw FigureFailed(TRY_AGAIN) // cut off at the limit, mostly
+        val parts = o.getJSONArray("output").objects().filter { it.optString("type") == "message" }.flatMap { it.getJSONArray("content").objects() }
+        if (parts.any { it.optString("type") == "refusal" }) throw FigureFailed("OpenAI wouldn't draw this one. Try other words for it.")
+        val text = parts.filter { it.optString("type") == "output_text" }.joinToString("") { it.getString("text") }
         val (from, to) = text.indexOf('{') to text.lastIndexOf('}')
         if (from < 0 || to < from) throw FigureFailed(TRY_AGAIN)
         val recipe = text.substring(from, to + 1)
@@ -60,47 +58,57 @@ fun figureAnswer(code: Int, body: String): String {
     }
 }
 
-private fun refusedBy(code: Int, body: String): String = when (code) {
-    401, 403 -> "Claude didn't accept your key. Check it in Settings › Claude."
-    429 -> "Too many tries at once. Wait a minute and try again."
-    in 500..599 -> "Claude is busy. Try again in a moment."
+private fun JSONArray.objects() = (0 until length()).map(::getJSONObject)
+
+private fun refusedBy(code: Int, body: String): String = when {
+    code == 401 || code == 403 -> "OpenAI didn't accept your key. Check it in Settings › OpenAI."
+    code == 429 && "insufficient_quota" in body -> "Your OpenAI account is out of credit."
+    code == 429 -> "Too many tries at once. Wait a minute and try again."
+    code in 500..599 -> "OpenAI is busy. Try again in a moment."
     else -> try {
-        "Claude said no: ${JSONObject(body).getJSONObject("error").getString("message").clip(200)}" // out of credit comes this way
+        "OpenAI said no: ${JSONObject(body).getJSONObject("error").getString("message").clip(200)}"
     } catch (e: JSONException) {
-        "Claude answered with an error ($code). Try again."
+        "OpenAI answered with an error ($code). Try again."
     }
+}
+
+/** Why a key being saved is no good, or null. One allowed to make figures but not to look up models is fine: "missing scopes". */
+fun keyRefused(code: Int, body: String): String? = when {
+    code in 200..299 || "missing scopes" in body.lowercase() -> null
+    code == 401 || code == 403 -> "That key was not accepted"
+    else -> refusedBy(code, body)
 }
 
 /** Printable and in one piece: anything else can't go in a header, and the error would repeat the key. */
 fun looksLikeKey(key: String) = key.isNotEmpty() && key.all { it in '!'..'~' }
 
-/** Your Claude API key and the calls made with it. The key stays on this phone, encrypted, and is in no log, backup or sync. */
+/** Your OpenAI API key and the calls made with it. The key stays on this phone, encrypted, and is in no log, backup or sync. */
 object FigureAi {
     private const val TAG = "FigureAi"
-    private const val API = "https://api.anthropic.com/v1"
-    private const val VERSION = "2026-10-21"
+    private const val API = "https://api.openai.com/v1"
     val hasKey = MutableStateFlow(false)
     private lateinit var secret: Secret
 
     fun init(ctx: Context) {
-        secret = Secret(ctx.applicationContext, "claude_secret", "claude_key")
+        ctx.deleteSharedPreferences("claude_secret") // 2.12.0 drew with Claude; its key is of no use now
+        secret = Secret(ctx.applicationContext, "openai_secret", "openai_key")
         hasKey.value = secret.saved
     }
 
-    /** Keeps [key] if Claude knows it (asking is free). Returns what went wrong, or null. Off the main thread. */
+    /** Keeps [key] if OpenAI knows it (asking is free). Returns what went wrong, or null. Off the main thread. */
     fun saveKey(key: String): String? {
         val k = key.trim()
         if (!looksLikeKey(k)) return "That doesn't look like a key"
         return try {
             val (code, body) = call("GET", "/models/$MODEL", k)
-            when (code) {
-                in 200..299 -> { secret.save(k); hasKey.value = true; null }
-                401, 403 -> "That key was not accepted"
-                else -> refusedBy(code, body)
+            keyRefused(code, body) ?: run {
+                secret.save(k)
+                hasKey.value = true
+                null
             }
         } catch (e: IOException) {
             Log.w(TAG, "Key check failed", e)
-            "Couldn't reach Claude. Check your connection."
+            "Couldn't reach OpenAI. Check your connection."
         } catch (e: GeneralSecurityException) {
             Log.e(TAG, "Couldn't store the key", e)
             "Couldn't store the key on this phone"
@@ -115,14 +123,14 @@ object FigureAi {
     /** A recipe for [ask]; takes some seconds. Off the main thread. @throws FigureFailed with a message to show. */
     fun make(ask: FigureAsk): String {
         val (code, body) = try {
-            val key = secret.read() ?: throw FigureFailed("Add your key in Settings › Claude first.")
-            call("POST", "/messages", key, figureRequest(ask))
+            val key = secret.read() ?: throw FigureFailed("Add your key in Settings › OpenAI first.")
+            call("POST", "/responses", key, figureRequest(ask))
         } catch (e: IOException) {
-            throw FigureFailed("Couldn't reach Claude. Check your connection and try again.", e)
+            throw FigureFailed("Couldn't reach OpenAI. Check your connection and try again.", e)
         } catch (e: GeneralSecurityException) {
-            throw FigureFailed("Your key can't be read any more. Paste it again in Settings › Claude.", e)
+            throw FigureFailed("Your key can't be read any more. Paste it again in Settings › OpenAI.", e)
         }
-        if (code !in 200..299) Log.w(TAG, "Claude answered $code")
+        if (code !in 200..299) Log.w(TAG, "OpenAI answered $code")
         return figureAnswer(code, body)
     }
 
@@ -133,8 +141,7 @@ object FigureAi {
             c.readTimeout = 120_000 // it answers only when it's done
             c.requestMethod = method
             c.instanceFollowRedirects = false // the key goes to this address and no other
-            c.setRequestProperty("x-api-key", key)
-            c.setRequestProperty("anthropic-version", VERSION)
+            c.setRequestProperty("Authorization", "Bearer $key")
             if (body != null) {
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json")
