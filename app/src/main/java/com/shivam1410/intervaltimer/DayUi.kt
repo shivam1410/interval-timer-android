@@ -185,7 +185,7 @@ private fun Happened(h: Happening, last: Boolean) {
                 .padding(horizontal = 11.dp, vertical = 9.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(h.name, Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                PicText(h.name, Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
                 if (h.len.isNotEmpty()) Text(
                     h.len, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelMedium,
                     color = cs.onSurfaceVariant,

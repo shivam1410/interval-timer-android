@@ -113,7 +113,7 @@ private fun ChoiceCard(flag: String, a: Activity, length: String, modifier: Modi
             .clickable(onClickLabel = "Choose ${a.name}", onClick = onPick).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(a.emoji, fontSize = 22.sp)
+        PicText(a.emoji, fontSize = 22.sp)
         Text(flag, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
         Text(a.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
         Text(length, style = MaterialTheme.typography.labelLarge, color = cs.primary, modifier = Modifier.padding(top = 4.dp))
@@ -323,7 +323,7 @@ private fun FocusMusic(selected: String) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text("🎵 Focus music", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+            PicText("🎵 Focus music", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
             SoundTiles(selected, off = true, MaterialTheme.colorScheme.surface, "Focus music") { Timer.chooseFocus(it) }
         }
     }
@@ -357,7 +357,7 @@ private fun Stat(title: String, line1: String, line2: String, modifier: Modifier
     Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(16.dp)) {
             Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(line1, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
+            PicText(line1, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
             if (line2.isNotEmpty()) Text(line2, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

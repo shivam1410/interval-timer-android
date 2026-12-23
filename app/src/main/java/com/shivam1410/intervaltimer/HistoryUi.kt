@@ -218,7 +218,7 @@ internal fun Panel(title: String, content: @Composable () -> Unit) {
 @Composable
 internal fun Line(k: String, v: String, modifier: Modifier = Modifier) {
     Row(modifier) {
-        Text(k, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        PicText(k, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(v, fontWeight = FontWeight.SemiBold)
     }
 }

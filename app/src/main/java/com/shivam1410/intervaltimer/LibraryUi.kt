@@ -136,8 +136,8 @@ private fun LibraryCard(item: LibraryItem, onOpen: () -> Unit, onEdit: () -> Uni
             .padding(horizontal = 13.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(cs.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-            thumb?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) } ?: Text(item.toActivity().emoji, fontSize = 18.sp)
+        Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(picTile(item.toActivity().emoji)), contentAlignment = Alignment.Center) {
+            thumb?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) } ?: PicText(item.toActivity().emoji, fontSize = 18.sp)
         }
         Column(Modifier.weight(1f).padding(start = 11.dp)) {
             Text(item.title, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -227,7 +227,7 @@ fun LibraryDialog(
         title = { Text(if (item == null) "Add to library" else "Edit") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (file.isNotEmpty()) Text("${if (isVideoFile(file)) "🎬 Video" else "🎵 Audio"} file · backed up to your Drive", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (file.isNotEmpty()) PicText("${if (isVideoFile(file)) "🎬 Video" else "🎵 Audio"} file · backed up to your Drive", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else {
                     OutlinedTextField(
                         url, { url = it }, Modifier.fillMaxWidth(), label = { Text("YouTube link") }, singleLine = true, shape = FieldShape,
@@ -243,7 +243,7 @@ fun LibraryDialog(
                         }
                         // Same height and corners as the link field above.
                         OutlinedButton({ pick.launch(arrayOf("audio/*", "video/*")) }, Modifier.fillMaxWidth().height(56.dp), shape = FieldShape) {
-                            Text("🎵  Pick an audio / video file")
+                            PicText("🎵  Pick an audio / video file")
                         }
                     }
                 }
@@ -257,7 +257,7 @@ fun LibraryDialog(
                             TextButton(pickClip) { Text("Change clip") }
                             TextButton({ clip = "" }) { Text("Remove clip") }
                         }
-                    } else OutlinedButton(pickClip, Modifier.fillMaxWidth().height(56.dp), shape = FieldShape) { Text("🎬  Add a clip of the movement") }
+                    } else OutlinedButton(pickClip, Modifier.fillMaxWidth().height(56.dp), shape = FieldShape) { PicText("🎬  Add a clip of the movement") }
                 }
                 // Your Toggl tags first (the tag is what Toggl gets), then tags already used here.
                 val toggl by TogglSync.tags.collectAsState()
@@ -339,7 +339,7 @@ fun PlansShelf(onCatalogue: () -> Unit) {
                 .clickable(onClickLabel = "Browse the catalogue", onClick = onCatalogue).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("🤸", fontSize = 20.sp)
+            PicText("🤸", fontSize = 20.sp)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text("Browse the stretches", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 // "7 plans" counted the shelf; this counts what is actually new to you.

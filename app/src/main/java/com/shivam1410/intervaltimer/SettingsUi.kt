@@ -79,7 +79,7 @@ fun SettingsScreen(s: Settings, start: String = "", onBack: () -> Unit) {
     }
     if (sub.startsWith("habit:")) return HabitCalendarScreen(sub.removePrefix("habit:")) { back() }
     if (sub.startsWith("routine-cal:")) return RoutineCalendarScreen(sub.removePrefix("routine-cal:")) { back() }
-    val title = when (sub) { "profile" -> "Profile"; "notifications" -> "Alerts and cues"; "toggl" -> "Toggl Track"; "calendar" -> "Calendar"; "openai" -> "OpenAI"; "habits" -> "Habits & routines"; "stretches" -> "Stretches"; "icon" -> "App icon"; else -> "Settings" }
+    val title = when (sub) { "profile" -> "Profile"; "notifications" -> "Alerts and cues"; "toggl" -> "Toggl Track"; "calendar" -> "Calendar"; "openai" -> "OpenAI"; "habits" -> "Habits & routines"; "stretches" -> "Stretches"; "icon" -> "Icons"; else -> "Settings" }
     // The boards give each page a quiet line saying what is on it, not just its name.
     val subtitle = when (sub) {
         "stretches" -> "${catalogue(own).size} to choose from"
@@ -101,7 +101,7 @@ fun SettingsScreen(s: Settings, start: String = "", onBack: () -> Unit) {
                 "openai" -> OpenAiSection()
                 "habits" -> HabitsPage { habitBack = "habits"; sub = it }
                 "stretches" -> StretchesPage { habitBack = "stretches"; sub = it }
-                "icon" -> AppIconPage()
+                "icon" -> IconsPage()
                 else -> SettingsList { sub = it }
             }
             Box(Modifier.height(24.dp))
@@ -137,7 +137,7 @@ private fun SettingsList(open: (String) -> Unit) {
             }
         }
         Entry(open = { open("stretches") }) {
-            Glyph { Text("🤸", fontSize = 25.sp) }
+            Glyph { PicText("🤸", fontSize = 21.sp) }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text("Stretches", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("${catalogue(own).size} to add to a routine · make your own", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
@@ -182,7 +182,7 @@ private fun SettingsList(open: (String) -> Unit) {
         }
         val hasKey by FigureAi.hasKey.collectAsState()
         Entry(open = { open("openai") }) {
-            Glyph { Text("✨", fontSize = 25.sp) }
+            Glyph { Icon(painterResource(R.drawable.ic_openai), null, Modifier.size(26.dp), tint = cs.onSurface) }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text("OpenAI", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(if (hasKey) "Draws figures for your stretches" else "No key", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
@@ -192,8 +192,9 @@ private fun SettingsList(open: (String) -> Unit) {
         Entry(open = { open("icon") }) {
             Glyph { AppIconPreview(AppIcons.current(ctx), 32) }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                Text("App icon", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(APP_ICONS.firstOrNull { it.id == AppIcons.current(ctx) }?.label.orEmpty(), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                Text("Icons", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                val simple by IconStyle.simple.collectAsState()
+                Text((if (simple) "Simple" else "Emoji") + " · " + APP_ICONS.firstOrNull { it.id == AppIcons.current(ctx) }?.label.orEmpty(), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
         }
         }

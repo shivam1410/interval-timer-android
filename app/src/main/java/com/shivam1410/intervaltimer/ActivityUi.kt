@@ -183,7 +183,7 @@ private fun SilenceMeter() {
     if (!granted) {
         Button({ ask.launch(Manifest.permission.RECORD_AUDIO) }, Modifier.fillMaxWidth().height(48.dp),
             colors = ButtonDefaults.buttonColors(containerColor = cs.tertiary, contentColor = cs.onTertiary)) {
-            Text("🎙  Measure my silence")
+            PicText("🎙  Measure my silence")
         }
         return
     }
@@ -271,7 +271,7 @@ fun NapScreen(s: Session) {
     val dim = Color(0xFF8A8A8A)
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("💤", fontSize = 56.sp)
+            PicText("💤", fontSize = 56.sp)
             Text("Sleep", color = dim, fontSize = 28.sp, fontWeight = FontWeight.Light)
             Text("Gong at ${DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(s.endsAt))}", color = dim)
             Text(
@@ -316,7 +316,7 @@ fun Countdown(id: String, onDone: (started: Boolean) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(a.emoji, fontSize = 48.sp)
+        PicText(a.emoji, fontSize = 48.sp)
         Text(a.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         Text("${a.quickMin} min", color = cs.onSurfaceVariant)
         // A walk quietly starts a GPS recording on your phone. Say so before it does, not after.

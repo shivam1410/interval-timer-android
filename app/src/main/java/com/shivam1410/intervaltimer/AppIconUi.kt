@@ -15,7 +15,15 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,14 +58,56 @@ fun AppIconPreview(id: String, size: Int) {
     }
 }
 
-/** Settings › App icon: tap one to make it the launcher icon. */
+/** Settings › Icons: how the app draws its own pictures, then the launcher icon. */
 @Composable
-fun AppIconPage() {
+fun IconsPage() {
+    val cs = MaterialTheme.colorScheme
+    val simple by IconStyle.simple.collectAsState()
+    Column {
+        PageLabel("IN THE APP")
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            listOf(true to "Simple icons", false to "Emoji").forEach { (drawn, label) ->
+                val on = drawn == simple
+                Column(
+                    Modifier.weight(1f).clip(MaterialTheme.shapes.medium).background(cs.surface)
+                        .border(if (on) 2.dp else 1.dp, if (on) cs.primary else cs.outlineVariant, MaterialTheme.shapes.medium)
+                        .selectable(on, role = Role.RadioButton) { IconStyle.set(drawn) }.padding(14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf("🎯", "🌿", "🚶", "🍛").forEach { e ->
+                            val pic = picOf(e)
+                            if (drawn && pic != null) Icon(painterResource(pic.icon), null, Modifier.size(24.dp), tint = cs.primary)
+                            else Text(e, fontSize = 19.sp)
+                        }
+                    }
+                    Text((if (on) "✓ " else "") + label, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.labelMedium, color = if (on) cs.primary else cs.onSurface)
+                }
+            }
+        }
+        Text(
+            "An emoji you gave a routine stays as it is if there is no simple icon for it.",
+            Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
+        )
+        PageLabel("ON YOUR HOME SCREEN")
+        LauncherIcons()
+    }
+}
+
+@Composable
+private fun PageLabel(text: String) = Text(
+    text, Modifier.padding(top = 24.dp, bottom = 8.dp), style = MaterialTheme.typography.labelSmall,
+    fontWeight = FontWeight.Bold, letterSpacing = 1.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
+
+/** Tap one to make it the launcher icon. */
+@Composable
+private fun LauncherIcons() {
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
     var current by remember { mutableStateOf(AppIcons.current(ctx)) }
     var changed by remember { mutableStateOf(false) }
-    Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         APP_ICONS.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { o ->

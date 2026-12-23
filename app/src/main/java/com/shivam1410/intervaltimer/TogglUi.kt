@@ -65,11 +65,11 @@ fun TogglSection() {
 private fun TagMapping() {
     val tags by TogglSync.tags.collectAsState()
     val mapping by TogglSync.mapping.collectAsState()
-    val rows = listOf(TOGGL_WORK to "💻 Work") + ACTIVITIES.filter(::togglable).map { it.id to "${it.emoji} ${it.name}" }
+    val rows = listOf(TOGGL_WORK to "🎯 Work") + ACTIVITIES.filter(::togglable).map { it.id to "${it.emoji} ${it.name}" }
     Text("Tag per activity", style = MaterialTheme.typography.titleSmall)
     rows.forEach { (id, label) ->
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f))
+            PicText(label, Modifier.weight(1f))
             TagPicker(mapping[id].orEmpty(), tags) { TogglSync.setMapping(id, it) }
         }
     }
@@ -81,7 +81,7 @@ private fun TagMapping() {
         Text("Tag per routine", style = MaterialTheme.typography.titleSmall)
         live.forEach { r ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${r.emoji} ${r.name}", Modifier.weight(1f))
+                PicText("${r.emoji} ${r.name}", Modifier.weight(1f))
                 TagPicker(mapping[TOGGL_ROUTINE + r.id] ?: TOGGL_SKIP, tags) { TogglSync.setMapping(TOGGL_ROUTINE + r.id, it) }
             }
         }
