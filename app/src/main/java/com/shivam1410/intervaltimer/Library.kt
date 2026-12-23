@@ -70,6 +70,9 @@ fun libraryFileName(id: String, displayName: String?, mime: String?): String {
 }
 
 /** Looping clips are stored as "clip-<id>.<ext>"; the extension comes only from a known media type. */
+/** A photo picked by mistake would be kept as a video that never plays. An unknown type is let through as before. */
+fun isClipType(mime: String?) = mime == null || mime.startsWith("video/") || mime == "image/gif" || mime == "image/webp"
+
 fun clipFileName(id: String, mime: String?): String {
     val ext = when (mime) {
         "image/gif" -> "gif"

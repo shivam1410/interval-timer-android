@@ -127,6 +127,13 @@ object Habits {
 
     fun end(ids: Set<String>) = ids.forEach(::end)
 
+    /** A stretch of yours was edited: the habits made from it take the change. */
+    fun follow(old: OwnStretch, new: OwnStretch) {
+        val now = System.currentTimeMillis()
+        val next = followEdit(all.value, old, new).zip(all.value) { a, b -> if (a == b) b else a.copy(updatedAt = now) }
+        if (next != all.value) replaceAll(next, sync = false)
+    }
+
     private fun update(id: String, change: (Habit) -> Habit) =
         replaceAll(all.value.map { if (it.id == id) change(it).copy(updatedAt = System.currentTimeMillis()) else it })
 

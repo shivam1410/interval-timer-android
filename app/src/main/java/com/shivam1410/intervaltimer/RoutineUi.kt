@@ -599,7 +599,7 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
     val free = habits.filter { !it.ended && it.id !in taken && it !in drafts }
     // Stretches you can start here: the catalogue, minus the ones already a step or offered as running above.
     val here = steps.mapNotNull { (stepOf(it) as? HabitStep)?.habitId }
-    val catalog = CATALOG.filterNot { e -> habits.any { !it.ended && it.isFrom(e) && (it.id in here || it in free) } }
+    val catalog = catalogue(OwnStretches.all.collectAsState().value).filterNot { e -> habits.any { !it.ended && it.isFrom(e) && (it.id in here || it in free) } }
     // Catalogue stretches this leaves without a routine end here.
     fun endLeftOut(after: List<String>) = Habits.end(stretchesLeftOut(r.steps, after, Habits.all.value))
     fun save() {
@@ -673,9 +673,9 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
                         Text(habitTitle(h, items), Modifier.fillMaxWidth().clickable { steps = steps.filter { it.isNotBlank() } + habitStep(h.id); picking = false }.padding(vertical = 14.dp), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
-                if (catalog.isNotEmpty()) {
-                    Text("Stretch catalog", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
-                    catalog.forEach { e ->
+                listOf("Your stretches", "Stretch catalog").zip(catalog.partition { ownIdOf(it.id) != null }.toList()).filter { it.second.isNotEmpty() }.forEach { (title, list) ->
+                    Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
+                    list.forEach { e ->
                         Row(
                             Modifier.fillMaxWidth().clickable {
                                 levelFor = e
@@ -683,10 +683,10 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
                             }.padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(Modifier.width(56.dp)) { MovementDemo(e.demos.first(), 56.dp) }
+                            StretchThumb(e, 56.dp)
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                 Text(e.name, style = MaterialTheme.typography.bodyLarge)
-                                Text(e.blurb, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                                if (e.blurb.isNotEmpty()) Text(e.blurb, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                             }
                         }
                     }
@@ -906,9 +906,9 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
     }
 }
 
-/** One of the five lengths, an equal share of one line. */
+/** One of a few choices, an equal share of one line. */
 @Composable
-private fun LengthChip(text: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun LengthChip(text: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Box(
         modifier.height(36.dp).clip(RoundedCornerShape(8.dp))
@@ -954,9 +954,9 @@ private fun RowButton(glyph: String, onClick: () -> Unit) {
     ) { Text(glyph, fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 }
 
-/** A section heading in the routine form. */
+/** A section heading in a form. */
 @Composable
-private fun FormLabel(text: String) {
+internal fun FormLabel(text: String) {
     Text(
         text, Modifier.padding(top = 20.dp, bottom = 8.dp), style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold, letterSpacing = 1.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,

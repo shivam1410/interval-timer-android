@@ -6,10 +6,12 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Library.init(this)
+        OwnStretches.init(this)
         Habits.init(this)
         Cues.init(this)
         Routines.init(this)
         TogglSync.init(this)
+        FigureAi.init(this)
         Timer.init(this)
         Media.init(this)
         History.init(this)

@@ -214,9 +214,9 @@ fun decodeTimes(text: String?): Map<String, Int> =
 fun mergeHabits(a: List<Habit>, b: List<Habit>): List<Habit> =
     (a + b).groupBy { it.id }.values.map { same -> same.maxBy { it.updatedAt }.copy(done = same.flatMap { it.done }.toSet()) }
 
-/** Every clip something still uses: library exercises (not deleted) and habit stages. */
-fun clipsWanted(items: List<LibraryItem>, habits: List<Habit>): Set<String> =
-    (items.filterNot { it.deleted }.map { it.clip } + habits.flatMap { h -> h.stages.map { it.clip } }).filter { it.isNotEmpty() }.toSet()
+/** Every clip something still uses: library exercises and your own stretches (not deleted), and habit stages. */
+fun clipsWanted(items: List<LibraryItem>, habits: List<Habit>, own: List<OwnStretch> = emptyList()): Set<String> =
+    (items.filterNot { it.deleted }.map { it.clip } + own.filterNot { it.deleted }.map { it.clip } + habits.flatMap { h -> h.stages.map { it.clip } }).filter { it.isNotEmpty() }.toSet()
 
 data class ClipSync(val upload: Set<String>, val download: Set<String>, val deleteRemote: Set<String>)
 

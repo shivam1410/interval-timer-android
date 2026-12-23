@@ -42,8 +42,12 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   have or a new one; a catalogue stretch only ever runs inside a routine. Adding it asks the level: **Beginner**
   (10 × 1), **Intermediate** (15 × 2) or **Advanced** (20 × 3), one more set each week for four weeks (holds:
   20 s / 30 s / 45 s), then that dose carries on
-- **Habits of your own** (several at once): **Make your own** at the foot of the catalogue (name chips, templates),
-  with its own length and reminder.
+- **Your own stretches**: **Make your own** at the top of the catalogue takes a name, how to do it, and reps or a
+  hold. Attach a GIF or video from Photos or Files, or leave it without one. With a Claude API key in Settings ›
+  Claude the form can also draw a moving figure from what you wrote; say what is off and it draws it again. They sit
+  above the built-in ones and join routines the same way. Edit one and it changes wherever it is used; delete one
+  and it comes out of its routines. Synced to Drive (`stretches.json`, clips too)
+- **Habits** (several at once): from an exercise in your library, with its own length and reminder.
   Home shows the habits as a stacked deck (only the top card; done ones go under, **Next ›** for the rest): the animation, today's sets × reps, the note, **Completed** and **Start**
   (counts the reps with the figure, 30 s rest between sets, then marks the day done); **📅 Day x/30** opens its
   calendar (tap a day to change it, a past day to mark it done). Each habit has its own reminder with a
@@ -92,6 +96,10 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   break you cut short or a mistaken tap never appears in Toggl at all, rather than appearing and being
   deleted a minute later. Offline changes are queued and sent later with their real times; Discard
   deletes that session's entries from Toggl too
+- **Claude** (Settings, optional): paste an Anthropic API key to have figures drawn for your own stretches. The key is
+  stored encrypted on the phone, never synced or backed up. Each try sends the stretch's name, how to do it, whether
+  it is reps or a hold and, when you ask for another, the last figure and what you said was off; it is billed to your
+  Anthropic account. Without a key the app never offers it and sends nothing
 - **Strava**: the Walk quick timer starts a GPS recording in the Strava app as a Walk, so it comes with a
   map, distance and pace. The 5-4-3-2-1 countdown runs first, then Strava opens already recording — no
   setup, no account linking (Strava's API can't start a recording; this uses the app's own NFC recording
@@ -120,7 +128,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   rather than a number you broke; tap it for History
 - **Settings** (tap your photo): three groups, what you touch daily first — **Your day** (Habits &
   routines, Stretches), **When it speaks** (gong / vibration / volume, lock screen, daily reminder,
-  cues, nudges) and **Elsewhere** (account and Drive sync, Toggl Track, app icon), with the version
+  cues, nudges) and **Elsewhere** (account and Drive sync, Toggl Track, Claude, app icon), with the version
   at the foot
 - **Breaks start with a 2-min prepare phase**; on the break screen you choose the activity (your
   library is there too, folded under "My library")

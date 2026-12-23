@@ -73,7 +73,10 @@ fun untriedPlans(habits: List<Habit>): List<CatalogEntry> =
     CATALOG.filter { e -> habits.none { it.isFrom(e) } }
 
 /** Whether this habit was made from catalogue entry [e], at any level. */
-fun Habit.isFrom(e: CatalogEntry) = title == e.name || title.startsWith(e.name + " ·")
+fun Habit.isFrom(e: CatalogEntry): Boolean {
+    val own = ownId
+    return if (own != null || ownIdOf(e.id) != null) own == ownIdOf(e.id) else title == e.name || title.startsWith(e.name + " ·")
+}
 
 /** Added from the catalogue, so its title carries a level; your own habit named just "Squats" isn't one. */
-val Habit.isCatalogueStretch get() = CATALOG.any { title.startsWith(it.name + " ·") }
+val Habit.isCatalogueStretch get() = ownId != null || CATALOG.any { title.startsWith(it.name + " ·") }

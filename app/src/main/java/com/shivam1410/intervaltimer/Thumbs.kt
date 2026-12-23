@@ -26,7 +26,7 @@ object Thumbs {
             val bmp = try {
                 when {
                     item.isFile -> fromFile(LibraryFiles.file(ctx, item.file))
-                    item.clip.isNotEmpty() -> fromClip(LibraryFiles.file(ctx, item.clip))
+                    item.clip.isNotEmpty() -> frame(LibraryFiles.file(ctx, item.clip))
                     else -> youTubeThumb(item.url)?.let(::download)
                 }
             } catch (e: IOException) {
@@ -50,7 +50,7 @@ object Thumbs {
     }
 
     /** A plain exercise's clip: a video frame, or a GIF's first frame. */
-    private fun fromClip(file: File): Bitmap? =
+    fun frame(file: File): Bitmap? =
         if (isVideoFile(file.name)) fromFile(file) else if (file.exists()) BitmapFactory.decodeFile(file.path) else null
 
     private fun fromFile(file: File): Bitmap? {

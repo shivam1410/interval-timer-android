@@ -35,6 +35,7 @@ object Drive {
     private const val LIBRARY_FILE = "library.json"
     private const val HABITS_FILE = "habits.json"
     private const val ROUTINES_FILE = "routines.json"
+    private const val STRETCHES_FILE = "stretches.json"
     private const val AMBIENT_FILE = "ambient.json"
     private const val API = "https://www.googleapis.com"
 
@@ -158,6 +159,11 @@ object Drive {
                 Routines.replaceAll(merged, sync = false)
                 JSONObject().put("items", encodeRoutines(merged)).toString()
             }
+            exchange(token, STRETCHES_FILE) { remote ->
+                val merged = mergeOwn(OwnStretches.all.value, decodeOwn(remote?.let { JSONObject(it).optString("items") }))
+                OwnStretches.replaceAll(merged, sync = false)
+                JSONObject().put("items", encodeOwn(merged)).toString()
+            }
             exchange(token, AMBIENT_FILE) { remote ->
                 val theirs = remote?.let { JSONObject(it) }?.let { o -> o.keys().asSequence().associateWith { o.getLong(it) } }.orEmpty()
                 val merged = mergeAmbient(History.ambientRaw.value, theirs)
@@ -219,7 +225,7 @@ object Drive {
         val list = JSONObject(call("GET", "$API/drive/v3/files?spaces=appDataFolder&pageSize=1000&fields=files(id,name)&q=$q", token)).getJSONArray("files")
         val onDrive = (0 until list.length()).associate { list.getJSONObject(it).run { getString("name") to getString("id") } }
         val local = LibraryFiles.dir(app).list().orEmpty().filter { it.startsWith("clip-") }.toSet()
-        val plan = clipSync(clipsWanted(Library.items.value, Habits.all.value), local, onDrive.keys)
+        val plan = clipSync(clipsWanted(Library.items.value, Habits.all.value, OwnStretches.all.value), local, onDrive.keys)
         plan.upload.forEach { upload(token, it, LibraryFiles.file(app, it)) }
         plan.download.forEach { name -> onDrive[name]?.let { download(token, it, LibraryFiles.file(app, name)) } }
         plan.deleteRemote.forEach { name -> onDrive[name]?.let { call("DELETE", "$API/drive/v3/files/$it", token) } }

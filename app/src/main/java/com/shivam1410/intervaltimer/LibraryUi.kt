@@ -341,9 +341,10 @@ fun PlansShelf(onCatalogue: () -> Unit) {
                 Text("Browse the stretches", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 // "7 plans" counted the shelf; this counts what is actually new to you.
                 val untried = untriedPlans(habits).size
+                val count = catalogue(OwnStretches.all.collectAsState().value).size
                 Text(
-                    if (untried > 0) "${CATALOG.size} stretches · $untried you haven't tried"
-                    else "${CATALOG.size} stretches · make your own",
+                    if (untried > 0) "$count stretches · $untried you haven't tried"
+                    else "$count stretches · make your own",
                     style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
                 )
             }
