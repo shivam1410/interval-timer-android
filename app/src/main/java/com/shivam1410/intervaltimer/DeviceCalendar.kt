@@ -32,7 +32,7 @@ data class PhoneCalendar(val id: Long, val name: String, val account: String, va
 
 /** One happening of a calendar event ([id] is the event's, shared by its repeats). */
 data class DayEvent(
-    val id: Long, val calendarId: Long, val title: String, val calendar: String,
+    val id: Long, val calendarId: Long, val title: String, val calendar: String, val color: Int,
     val begin: Long, val end: Long, val allDay: Boolean, val declined: Boolean,
 )
 
@@ -51,6 +51,40 @@ fun DayEvent.over(now: Long) = end <= now
 
 /** Ticked the first time you turn it on; a calendar that turns up later waits to be ticked. */
 fun firstPick(calendars: List<PhoneCalendar>): Set<Long> = calendars.filter { it.visible }.map { it.id }.toSet()
+
+/** What an event is, going by its title: the first line with a word in it wins, so the vaguest come last. */
+private val PICTURES = listOf(
+    "🎂" to "birthday|anniversary",
+    "✈️" to "flight|airport|travel|trip",
+    "🩺" to "doctor|dentist|clinic|hospital|checkup|check-up",
+    "🎨" to "painting|art",
+    "🎵" to "music|song|guitar|piano|singing|concert",
+    // What the app has a timer for keeps the timer's picture.
+    activity("sketch").emoji to "sketch|sketching|drawing",
+    activity("walk").emoji to "walk|walking",
+    activity("read").emoji to "read|reading|book club",
+    activity("meditation").emoji to "meditation|meditate",
+    activity("breathing").emoji to "breathing|breathwork",
+    activity("nap").emoji to "nap|power nap",
+    activity("stretch").emoji to "stretch|stretches|stretching|yoga|pilates",
+    activity("exercise").emoji to "exercise",
+    "🏋️" to "gym|workout",
+    "🥗" to "lunch|dinner|breakfast|brunch",
+    "☕" to "coffee|tea|chai",
+    "🎉" to "(?<!third[ -])party|celebration",
+    "🎤" to "interview",
+    "🗣️" to "standup|stand-up|stand up|scrum|daily",
+    "👤" to "1:1|1-1|1on1|1-on-1|one on one|one-on-one",
+    "🗺️" to "planning|grooming|refinement|roadmap",
+    "🖥️" to "demo|presentation|townhall|town hall|all hands|all-hands",
+    "🔍" to "review|retro|retrospective",
+    "🎓" to "training|workshop|webinar|class|course",
+    "🎧" to "focus|focus time|deep work",
+    "📞" to "call|zoom|meeting|meet|sync|huddle|catch up|catch-up",
+).map { (picture, words) -> picture to Regex("(?<![\\p{L}\\p{N}])(?:$words)s?(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE) }
+
+/** Null: the title doesn't say, and the page shows the date. */
+fun eventPicture(title: String): String? = PICTURES.firstOrNull { (_, words) -> words.containsMatchIn(title) }?.first
 
 private fun LocalDate.startOf(zone: ZoneId) = atStartOfDay(zone).toInstant().toEpochMilli()
 
@@ -106,11 +140,11 @@ object DeviceCalendar {
             .let { ContentUris.appendId(it, date.plusDays(1).startOf(zone)) }.build()
         val columns = arrayOf(
             Instances.EVENT_ID, Instances.CALENDAR_ID, Instances.TITLE, Instances.CALENDAR_DISPLAY_NAME, Instances.BEGIN,
-            Instances.END, Instances.ALL_DAY, Instances.SELF_ATTENDEE_STATUS, Instances.STATUS,
+            Instances.END, Instances.ALL_DAY, Instances.SELF_ATTENDEE_STATUS, Instances.STATUS, Instances.CALENDAR_COLOR,
         )
         val all = read(uri, columns, Instances.BEGIN) {
             DayEvent(
-                it.getLong(0), it.getLong(1), it.getString(2).orEmpty().ifBlank { "(No title)" }, it.getString(3).orEmpty(),
+                it.getLong(0), it.getLong(1), it.getString(2).orEmpty().ifBlank { "(No title)" }, it.getString(3).orEmpty(), it.getInt(9),
                 it.getLong(4), it.getLong(5), it.getInt(6) == 1,
                 it.getInt(7) == Attendees.ATTENDEE_STATUS_DECLINED || (!it.isNull(8) && it.getInt(8) == Events.STATUS_CANCELED),
             )

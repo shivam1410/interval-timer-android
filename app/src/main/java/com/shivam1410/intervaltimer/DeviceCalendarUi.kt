@@ -12,13 +12,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +40,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -74,6 +80,30 @@ internal fun openEvent(ctx: Context, e: DayEvent) {
         Toast.makeText(ctx, "No calendar app to open it in", Toast.LENGTH_SHORT).show()
     }
 }
+
+/**
+ * A page off a tear-off calendar, [color] along its top: today's date, or [picture]. Sized in dp, text too: it is a
+ * picture of a page, and one that grew with the font setting would spill out of its slot.
+ */
+@Composable
+internal fun CalendarPage(color: Color, picture: String? = null) {
+    val size = with(LocalDensity.current) { 12.dp.toSp() }
+    Column(
+        Modifier.size(24.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFFFAFBFD)).clearAndSetSemantics {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.fillMaxWidth().height(6.dp).background(color))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            Text(
+                picture ?: History.today().dayOfMonth.toString(), color = Color(0xFF15171E), fontSize = size, lineHeight = size,
+                fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+            )
+        }
+    }
+}
+
+/** A calendar's colour as Android gives it, which can come without its alpha. */
+internal fun calendarColor(argb: Int) = Color(argb).copy(alpha = 1f)
 
 /** What the Settings row says under "Calendar". */
 @Composable
@@ -146,7 +176,7 @@ private fun CalendarRow(c: PhoneCalendar, ticked: Boolean, onTick: (Boolean) -> 
         Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(ticked, role = Role.Checkbox, onValueChange = onTick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(12.dp).clip(CircleShape).background(Color(c.color).copy(alpha = 1f)))
+        Box(Modifier.size(12.dp).clip(CircleShape).background(calendarColor(c.color)))
         Text(c.name, Modifier.weight(1f).padding(horizontal = 14.dp))
         Checkbox(ticked, null)
     }

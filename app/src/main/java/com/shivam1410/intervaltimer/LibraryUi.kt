@@ -1,5 +1,7 @@
 package com.shivam1410.intervaltimer
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.OutlinedButton
@@ -263,7 +265,8 @@ fun LibraryDialog(
                 Stepper("Length", minutes, "min", 1..120) { minutes = it; minutesSet = true }
                 // An existing item can become the 30-day habit (unless it already is).
                 if (item != null && Habits.running.none { it.itemId == item.id }) OutlinedButton({ makeHabit = true }, Modifier.fillMaxWidth(), shape = FieldShape) {
-                    Text("📅  Make it a 30-day habit")
+                    Icon(painterResource(R.drawable.ic_calendar), null, Modifier.padding(end = 8.dp).size(18.dp))
+                    Text("Make it a 30-day habit")
                 }
                 if (busy.isNotEmpty()) Text(busy, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (error.isNotEmpty()) Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
