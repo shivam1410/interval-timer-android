@@ -112,7 +112,7 @@ fun CalendarSection() {
             }
         }
         Text(
-            "Today's events, in The day on Home. They are only read, never changed, and don't leave this phone.",
+            "Today's events, in The day on Home; all-day ones are left out. They are only read, never changed, and don't leave this phone.",
             style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
         )
         if (!allowed && (on || refused)) {
