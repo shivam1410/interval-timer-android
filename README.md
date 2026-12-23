@@ -132,7 +132,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
 - **How often, never a streak**: the pill next to your photo reads "9 of 14" — the days you showed up,
   out of the days there were. It says nothing until there are three to count, so a bad week is a gap
   rather than a number you broke; tap it for History
-- **Settings** (tap your photo): three groups, what you touch daily first — **Your day** (Habits &
+- **Settings** (tap your photo on Home, while a timer runs too): three groups, what you touch daily first — **Your day** (Habits &
   routines, Stretches, Calendar), **When it speaks** (gong / vibration / volume, lock screen, daily reminder,
   cues, nudges) and **Elsewhere** (account and Drive sync, Toggl Track, OpenAI, app icon), with the version
   at the foot

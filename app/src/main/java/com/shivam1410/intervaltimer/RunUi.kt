@@ -386,11 +386,11 @@ private fun Breathing(color: Color) {
 // ---------- Done ----------
 
 @Composable
-internal fun Done(s: Session, settings: Settings, onDay: () -> Unit) {
+internal fun Done(s: Session, onDay: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val q = s.quick?.let(::activity)
     val cycles = s.cycles
-    val planned = settings.cycles
+    val planned = cyclesIn(Timer.plan)
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Text(
             History.dateOf(s.startedAt).format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM")).uppercase(),

@@ -149,7 +149,7 @@ fun Root(now: Long) {
     val settings by Timer.settings.collectAsState()
     val update by Updater.ready.collectAsState()
     val updateError by Updater.error.collectAsState()
-    val plan = remember(settings, session.quick, session.quickMin) { session.quick?.let { quickPlan(it, session.quickMin) } ?: plan(settings) }
+    val plan = Timer.plan // not plan(settings): a late start runs fewer cycles than your hours hold
     val ctx = LocalContext.current
     var stretchBack by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableStateOf("") } // "", "history", "settings", "habits", "stretches", "habit:<id>", "routine:<id>"
@@ -226,7 +226,7 @@ fun Root(now: Long) {
                 mini = session.takeIf { minimised }, onRestore = { minimised = false },
             )
             // The day's own record, not the all-time list: right after finishing, today is the question.
-            session.done(plan) -> Done(session, settings) { page = "today" }
+            session.done(plan) -> Done(session) { page = "today" }
             else -> Running(plan, session, settings, now, onMinimise = { minimised = true }) { page = "routine:$it" }
         }
     }
@@ -288,7 +288,7 @@ private fun Setup(
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 Spacer(Modifier.height(16.dp))
-                DayHeader(onHistory)
+                DayHeader(onHistory, onSettings)
                 EarlierRow(onToday, Modifier.padding(top = 10.dp))
                 NowCard(Timer.plan, mini, s, now, onRestore)
                 NextCards(Timer.plan, mini, s, now)
@@ -515,8 +515,6 @@ operator fun StartGuard.invoke(id: String) = invoke(id, null)
 @Composable
 fun rememberStartGuard(start: StartGuard): StartGuard {
     val session by Timer.session.collectAsState()
-    val settings by Timer.settings.collectAsState()
-    val plan = session.quick?.let { quickPlan(it, session.quickMin) } ?: plan(settings)
     var pending by remember { mutableStateOf<Pair<String, Int?>?>(null) }
     pending?.let { (id, min) ->
         val from = session.quick?.let { activity(it).name } ?: "your workday"
@@ -528,7 +526,7 @@ fun rememberStartGuard(start: StartGuard): StartGuard {
             dismissButton = { TextButton({ pending = null }) { Text("Keep going") } },
         )
     }
-    return StartGuard { id, min -> if (session.running(plan)) pending = id to min else start(id, min) }
+    return StartGuard { id, min -> if (session.running(Timer.plan)) pending = id to min else start(id, min) }
 }
 
 @Composable
@@ -867,17 +865,15 @@ fun Toggle(icon: Int, label: String, value: Boolean, onChange: (Boolean) -> Unit
 
 /** The day's name and how often you showed up, as dots: the board's header. */
 @Composable
-private fun DayHeader(onHistory: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val days by History.days.collectAsState()
-    val today = History.today()
-    val d = density(days, today)
+private fun DayHeader(onHistory: () -> Unit, onSettings: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE")),
+            History.today().format(java.time.format.DateTimeFormatter.ofPattern("EEEE")),
             Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
         )
         DayDots(onHistory)
+        Spacer(Modifier.width(8.dp))
+        ProfileChip(onSettings)
     }
 }
 
