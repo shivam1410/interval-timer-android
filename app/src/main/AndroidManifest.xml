@@ -15,6 +15,8 @@
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- Silence activity: measures loudness while its screen is open; nothing is recorded. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Today's events among the routines, once turned on in Settings › Calendar. Read only. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- Phase changes light up the lock screen with a black-and-white, display-only page. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Android 16 Live Update: the running phase as a status-bar chip with a system-drawn countdown. -->

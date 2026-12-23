@@ -1254,6 +1254,7 @@ private data class DayRow(
     val right: String,
     val done: Boolean,
     val route: String = "",  // empty: a record, not something to open
+    val event: DayEvent? = null, // from the phone's calendar; opens there
 )
 
 /**
@@ -1276,6 +1277,8 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
         dropBlips(joined(History.timeline(today, session, Timer.plan, now)), keepLast = false)
     }
     val live = routines.filterNot { it.deleted }
+    val events = rememberEvents(today)
+    val ctx = LocalContext.current
     val rows = buildList {
         // The workday as one entry: the wave above already draws every block of it.
         val plain = segs.filter { it.label.isEmpty() }
@@ -1316,6 +1319,9 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
                 )
             )
         }
+        events.forEach { e ->
+            add(DayRow(e.minuteOn(today, java.time.ZoneId.systemDefault()), "📅", e.title, e.calendar, if (e.allDay) "" else fmtDur(e.end - e.begin), e.over(now), event = e))
+        }
     }.sortedWith(compareBy(nullsLast()) { it.at })
     if (rows.isEmpty()) return
 
@@ -1328,7 +1334,7 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
             val last = i == rows.lastIndex
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 Text(
-                    r.at?.let(::fmtMinute) ?: "Any", Modifier.width(52.dp).padding(top = 12.dp),
+                    r.at?.let { if (it == ALL_DAY) "All day" else fmtMinute(it) } ?: "Any", Modifier.width(52.dp).padding(top = 12.dp),
                     style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
                     color = cs.onSurfaceVariant, textAlign = TextAlign.End, maxLines = 1,
                 )
@@ -1351,9 +1357,10 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
                         .background(if (r.done) cs.surfaceContainerHigh else cs.surface)
                         .border(1.dp, cs.outlineVariant, RoundedCornerShape(16.dp))
                         .then(
-                            if (r.route.isEmpty()) Modifier
+                            if (r.route.isEmpty() && r.event == null) Modifier
                             else Modifier.clickable(onClickLabel = "Open ${r.name}") {
-                                if (r.route.startsWith("routine:")) onRoutine(r.route.removePrefix("routine:"))
+                                if (r.event != null) openEvent(ctx, r.event)
+                                else if (r.route.startsWith("routine:")) onRoutine(r.route.removePrefix("routine:"))
                                 else onHabit(r.route.removePrefix("habit:"))
                             }
                         )
@@ -1370,7 +1377,8 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
                             r.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                             color = if (r.done) cs.onSurfaceVariant else cs.onSurface,
-                            textDecoration = if (r.done) TextDecoration.LineThrough else null,
+                            // A meeting that has ended is behind you; whether you were there, the app can't say.
+                            textDecoration = if (r.done && r.event == null) TextDecoration.LineThrough else null,
                         )
                         if (r.meta.isNotEmpty()) Text(
                             r.meta, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant,

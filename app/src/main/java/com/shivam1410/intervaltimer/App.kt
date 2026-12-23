@@ -12,6 +12,7 @@ class App : Application() {
         Routines.init(this)
         TogglSync.init(this)
         FigureAi.init(this)
+        DeviceCalendar.init(this)
         Timer.init(this)
         Media.init(this)
         History.init(this)
