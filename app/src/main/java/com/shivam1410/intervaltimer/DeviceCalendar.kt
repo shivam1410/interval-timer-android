@@ -26,7 +26,6 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZoneOffset
 
 /** A calendar synced to this phone. [visible]: it is showing in the phone's own calendar app. */
 data class PhoneCalendar(val id: Long, val name: String, val account: String, val color: Int, val visible: Boolean)
@@ -37,23 +36,18 @@ data class DayEvent(
     val begin: Long, val end: Long, val allDay: Boolean, val declined: Boolean,
 )
 
-/** Where an all-day event sits in a day counted in minutes: before all of them. */
-const val ALL_DAY = -1
-
-/** What of [events] belongs on [date]. All-day ones are stored as UTC days, whatever zone you are in. */
+/** What of [events] belongs on [date]. All-day ones have no place in a day told by the clock. */
 fun eventsOn(events: List<DayEvent>, date: LocalDate, zone: ZoneId, picked: Set<Long>): List<DayEvent> = events.filter { e ->
-    val z = if (e.allDay) ZoneOffset.UTC else zone
-    val from = date.startOf(z)
-    !e.declined && e.calendarId in picked && e.begin < date.plusDays(1).startOf(z) && (e.end > from || e.begin >= from)
+    val from = date.startOf(zone)
+    !e.allDay && !e.declined && e.calendarId in picked && e.begin < date.plusDays(1).startOf(zone) && (e.end > from || e.begin >= from)
 }
 
 fun DayEvent.minuteOn(date: LocalDate, zone: ZoneId): Int = when {
-    allDay -> ALL_DAY
     begin < date.startOf(zone) -> 0
     else -> Instant.ofEpochMilli(begin).atZone(zone).let { it.hour * 60 + it.minute }
 }
 
-fun DayEvent.over(now: Long) = !allDay && end <= now
+fun DayEvent.over(now: Long) = end <= now
 
 /** Ticked the first time you turn it on; a calendar that turns up later waits to be ticked. */
 fun firstPick(calendars: List<PhoneCalendar>): Set<Long> = calendars.filter { it.visible }.map { it.id }.toSet()

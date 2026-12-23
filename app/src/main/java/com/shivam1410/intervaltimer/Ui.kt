@@ -1320,7 +1320,7 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
             )
         }
         events.forEach { e ->
-            add(DayRow(e.minuteOn(today, java.time.ZoneId.systemDefault()), "📅", e.title, e.calendar, if (e.allDay) "" else fmtDur(e.end - e.begin), e.over(now), event = e))
+            add(DayRow(e.minuteOn(today, java.time.ZoneId.systemDefault()), "📅", e.title, e.calendar, fmtDur(e.end - e.begin), e.over(now), event = e))
         }
     }.sortedWith(compareBy(nullsLast()) { it.at })
     if (rows.isEmpty()) return
@@ -1334,7 +1334,7 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
             val last = i == rows.lastIndex
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 Text(
-                    r.at?.let { if (it == ALL_DAY) "All day" else fmtMinute(it) } ?: "Any", Modifier.width(52.dp).padding(top = 12.dp),
+                    r.at?.let(::fmtMinute) ?: "Any", Modifier.width(52.dp).padding(top = 12.dp),
                     style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
                     color = cs.onSurfaceVariant, textAlign = TextAlign.End, maxLines = 1,
                 )
@@ -1377,8 +1377,7 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
                             r.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                             color = if (r.done) cs.onSurfaceVariant else cs.onSurface,
-                            // A meeting that has ended is behind you; whether you were there, the app can't say.
-                            textDecoration = if (r.done && r.event == null) TextDecoration.LineThrough else null,
+                            textDecoration = if (r.done) TextDecoration.LineThrough else null,
                         )
                         if (r.meta.isNotEmpty()) Text(
                             r.meta, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant,
