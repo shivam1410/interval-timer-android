@@ -8,7 +8,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   strip with the clock marked on it where you are, what the day has come to so far (focused, cycles,
   routines, and its shape once a workday has run), and the whole day as one thread: what you have done, struck
   through on a filled dot, and what is still to come, in the order the clock puts them (the ones with
-  no hour of their own gather at the end under "Any"). Tap any of them to open it; the way into the
+  no hour of their own gather at the end under "Any"). It stays there while a workday or a timer runs, under what is on now and next. Tap any of them to open it; the way into the
   Library is at the foot. Tapping the hours opens **Shape of the day** —
   the two ends of the day as a pair of tiles, the rhythm (Workday 50:10 · Deep 90:15 · Pomodoro 25:5 ·
   Custom) and **what that makes**: the cycle count, the day's shape under it, focus, breaks, and the
