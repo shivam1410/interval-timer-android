@@ -17,6 +17,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -151,35 +155,52 @@ private fun AddRow(icon: String, title: String, sub: String, enabled: Boolean = 
     }
 }
 
-/** Settings › Stretches: every stretch there is; tap one to see it and add it to a routine ("plan:<id>"). Make your own is at the foot. */
+/** Where the form for a stretch of yours opens: a new one, or the one after the prefix. */
+const val NEW_STRETCH = "new-stretch"
+const val EDIT_STRETCH = "edit-stretch:"
+
+/** Settings › Stretches: yours, with the way to make one, then the built-in ones; tap one to see it and add it to a routine ("plan:<id>"). */
 @Composable
 fun StretchesPage(open: (String) -> Unit) {
     val cs = MaterialTheme.colorScheme
-    var custom by remember { mutableStateOf(false) }
-    if (custom) HabitStartSheet(null) { custom = false }
-    Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CATALOG.forEach { e ->
-            Row(card().clickable(onClickLabel = "See the stretch") { open("plan:${e.id}") }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(72.dp)) { MovementDemo(e.demos.first(), 72.dp) }
-                Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text(e.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text(e.blurb, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-                }
-                Text("›", fontSize = 24.sp, color = cs.onSurfaceVariant)
-            }
-        }
-        // The way out of the catalogue when none of it fits: dashed, at the end, as the board has it.
+    val own by OwnStretches.all.collectAsState()
+    val (yours, builtIn) = catalogue(own).partition { ownIdOf(it.id) != null }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionLabel("YOUR STRETCHES")
+        yours.forEach { StretchRow(it, open) }
         Row(
             Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(16.dp)).dashedBorder(cs.outlineVariant)
-                .clickable(onClickLabel = "Make your own habit") { custom = true },
+                .clickable(onClickLabel = "Make your own stretch") { open(NEW_STRETCH) },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
         ) {
             Text("+", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = cs.secondary)
-            Text(
-                "  Make your own · any exercise, your numbers", style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold, color = cs.onSurface,
-            )
+            Text("  Make your own", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
         }
+        SectionLabel("BUILT IN")
+        builtIn.forEach { StretchRow(it, open) }
+    }
+}
+
+@Composable
+private fun StretchRow(e: CatalogEntry, open: (String) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(card().clickable(onClickLabel = "See the stretch") { open("plan:${e.id}") }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        StretchThumb(e, 72.dp)
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(e.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (e.blurb.isNotEmpty()) Text(e.blurb, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
+        Text("›", fontSize = 24.sp, color = cs.onSurfaceVariant)
+    }
+}
+
+/** A stretch in a list: its movement, small. One without any gets a glyph, so the names still line up. */
+@Composable
+fun StretchThumb(e: CatalogEntry, size: Dp) {
+    val own = OwnStretches.all.collectAsState().value.firstOrNull { ownDemo(it.id) == e.id }
+    val still = own != null && own.figure.isEmpty() && own.clip.isEmpty()
+    Box(Modifier.width(size), contentAlignment = Alignment.Center) {
+        if (still) Text("🤸", fontSize = 25.sp) else MovementDemo(e.demos.first(), size)
     }
 }
 
@@ -192,19 +213,25 @@ private fun card(): Modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(1
  * its own; its level is asked when it joins one, because that is a fact about your routine, not the stretch.
  */
 @Composable
-fun StretchScreen(entryId: String, onBack: () -> Unit) {
-    val e = CATALOG.firstOrNull { it.id == entryId } ?: return onBack()
+fun StretchScreen(entryId: String, onEdit: (String) -> Unit, onBack: () -> Unit) {
+    val all by OwnStretches.all.collectAsState()
+    val e = catalogue(all).firstOrNull { it.id == entryId } ?: return onBack()
+    val own = all.firstOrNull { ownDemo(it.id) == entryId } // null: a built-in one, which can't be changed
+    var deleting by remember { mutableStateOf(false) }
+    if (deleting && own != null) DeleteStretchDialog(own) { deleting = false }
     val cs = MaterialTheme.colorScheme
     val routines by Routines.all.collectAsState()
     val habits by Habits.all.collectAsState()
     var editing by remember { mutableStateOf<Routine?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-        ScreenBar(e.name, onBack = onBack)
-        Text(e.blurb, color = cs.onSurfaceVariant)
+        ScreenBar(e.name, onBack = onBack, trailing = own?.let { s -> { RoundIcon(R.drawable.ic_edit, "Edit this stretch") { onEdit(s.id) } } })
+        if (own == null) Text(e.blurb, color = cs.onSurfaceVariant) // yours has only the one text, shown below
         MovementDemo(e.demos.first(), 200.dp)
-        SectionLabel("HOW TO DO IT")
         // Later weeks' notes say what changes that week, which only means something inside a plan.
-        e.notes.firstOrNull()?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        e.notes.firstOrNull()?.takeIf { it.isNotBlank() }?.let {
+            SectionLabel("HOW TO DO IT")
+            Text(it, style = MaterialTheme.typography.bodyMedium)
+        }
         SectionLabel("ADD IT TO A ROUTINE")
         Column(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             routines.filterNot { it.deleted }.forEach { r ->
@@ -212,6 +239,7 @@ fun StretchScreen(entryId: String, onBack: () -> Unit) {
                 AddRow(r.emoji, r.name, if (inside) "✓ Already in it" else routineSummary(r, null), enabled = !inside) { editing = r }
             }
             AddRow("➕", "New routine", "Start one with this stretch in it") { editing = newRoutine() }
+            if (own != null) TextButton({ deleting = true }, colors = ButtonDefaults.textButtonColors(contentColor = cs.error)) { Text("Delete this stretch") }
         }
     }
     editing?.let { r -> RoutineEditor(r, isNew = routines.none { it.id == r.id }, adding = e) { editing = null } }

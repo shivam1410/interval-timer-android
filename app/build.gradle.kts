@@ -58,4 +58,5 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("com.google.android.gms:play-services-auth:21.4.0") // Google account + Drive appdata authorization
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20180813") // the real parser; android.jar only has stubs of it
 }

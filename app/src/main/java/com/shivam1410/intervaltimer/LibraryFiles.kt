@@ -50,9 +50,11 @@ object LibraryFiles {
         return Imported(name, display?.substringBeforeLast('.')?.take(80).orEmpty())
     }
 
-    /** A looping exercise clip (video or GIF) from the photo picker; returns its file name. Off the main thread. */
+    /** A looping exercise clip (video or GIF) from the photo picker or Files; returns its file name. Off the main thread. */
     fun importClip(ctx: Context, uri: Uri): String {
-        val name = clipFileName(java.util.UUID.randomUUID().toString().take(8), ctx.contentResolver.getType(uri))
+        val mime = ctx.contentResolver.getType(uri)
+        if (!isClipType(mime)) throw IOException("pick a GIF or a video")
+        val name = clipFileName(java.util.UUID.randomUUID().toString().take(8), mime)
         val dest = file(ctx, name)
         try {
             ctx.contentResolver.openInputStream(uri)?.use { input -> dest.outputStream().use { out -> copyCapped(input, out, MAX_CLIP_BYTES) } }

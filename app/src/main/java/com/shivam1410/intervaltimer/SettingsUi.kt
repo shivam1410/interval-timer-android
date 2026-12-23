@@ -61,22 +61,28 @@ fun SettingsScreen(s: Settings, start: String = "", onBack: () -> Unit) {
     // Where a habit's calendar goes back to: it opens from Habits & routines and from Stretches, and
     // landing on the other one is a small, repeated disorientation.
     var habitBack by rememberSaveable { mutableStateOf("habits") }
-    var sub by rememberSaveable { mutableStateOf(start) } // "", "profile", "notifications", "toggl", "habits", "stretches", "plan:<id>", "habit:<id>"
+    var sub by rememberSaveable { mutableStateOf(start) } // "", "profile", "notifications", "toggl", "habits", "stretches", "claude", "plan:<id>", "habit:<id>"
+    val own by OwnStretches.all.collectAsState()
     fun back() = when {
-        sub.startsWith("plan:") -> sub = "stretches"
+        sub.startsWith("plan:") || sub == NEW_STRETCH -> sub = "stretches"
+        sub.startsWith(EDIT_STRETCH) -> sub = "plan:" + ownDemo(sub.removePrefix(EDIT_STRETCH))
         sub.startsWith("habit:") || sub.startsWith("routine-cal:") -> sub = habitBack
         sub.isEmpty() || sub == start -> onBack()
         else -> sub = ""
     }
     BackHandler { back() }
     // A catalogue stretch and a habit's calendar are full screens with their own back arrow.
-    if (sub.startsWith("plan:")) return StretchScreen(sub.removePrefix("plan:")) { back() }
+    if (sub.startsWith("plan:")) return StretchScreen(sub.removePrefix("plan:"), onEdit = { sub = EDIT_STRETCH + it }) { back() }
+    if (sub == NEW_STRETCH || sub.startsWith(EDIT_STRETCH)) {
+        val id = sub.removePrefix(EDIT_STRETCH).takeIf { sub != NEW_STRETCH }
+        return OwnStretchForm(id, onBack = { back() }) { sub = "plan:" + ownDemo(it) } // where it joins a routine
+    }
     if (sub.startsWith("habit:")) return HabitCalendarScreen(sub.removePrefix("habit:")) { back() }
     if (sub.startsWith("routine-cal:")) return RoutineCalendarScreen(sub.removePrefix("routine-cal:")) { back() }
-    val title = when (sub) { "profile" -> "Profile"; "notifications" -> "Alerts and cues"; "toggl" -> "Toggl Track"; "habits" -> "Habits & routines"; "stretches" -> "Stretches"; "icon" -> "App icon"; else -> "Settings" }
+    val title = when (sub) { "profile" -> "Profile"; "notifications" -> "Alerts and cues"; "toggl" -> "Toggl Track"; "claude" -> "Claude"; "habits" -> "Habits & routines"; "stretches" -> "Stretches"; "icon" -> "App icon"; else -> "Settings" }
     // The boards give each page a quiet line saying what is on it, not just its name.
     val subtitle = when (sub) {
-        "stretches" -> "${CATALOG.size} to choose from"
+        "stretches" -> "${catalogue(own).size} to choose from"
         "habits" -> "Your day by time"
         "notifications" -> "Gong, lock screen, reminder, cues"
         else -> null
@@ -91,6 +97,7 @@ fun SettingsScreen(s: Settings, start: String = "", onBack: () -> Unit) {
                 "profile" -> ProfilePage()
                 "notifications" -> NotificationsPage(s)
                 "toggl" -> TogglSection()
+                "claude" -> ClaudeSection()
                 "habits" -> HabitsPage { habitBack = "habits"; sub = it }
                 "stretches" -> StretchesPage { habitBack = "stretches"; sub = it }
                 "icon" -> AppIconPage()
@@ -119,6 +126,7 @@ private fun SettingsList(open: (String) -> Unit) {
         // one row most days never need.
         Group("YOUR DAY") {
         val habits by Habits.all.collectAsState()
+        val own by OwnStretches.all.collectAsState()
         Entry(first = true, open = { open("habits") }) {
             Glyph { Icon(painterResource(R.drawable.ic_calendar), null, Modifier.size(26.dp), tint = cs.primary) }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
@@ -131,7 +139,7 @@ private fun SettingsList(open: (String) -> Unit) {
             Glyph { Text("🤸", fontSize = 25.sp) }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text("Stretches", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("${CATALOG.size} to add to a routine · make your own", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                Text("${catalogue(own).size} to add to a routine · make your own", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
         }
         }
@@ -162,6 +170,14 @@ private fun SettingsList(open: (String) -> Unit) {
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text("Toggl Track", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(if (toggl) "Connected" else "Not connected", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            }
+        }
+        val hasKey by FigureAi.hasKey.collectAsState()
+        Entry(open = { open("claude") }) {
+            Glyph { Text("✨", fontSize = 25.sp) }
+            Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                Text("Claude", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(if (hasKey) "Draws figures for your stretches" else "No key", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
         }
         val ctx = androidx.compose.ui.platform.LocalContext.current

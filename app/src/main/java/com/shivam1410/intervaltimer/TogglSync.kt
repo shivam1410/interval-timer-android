@@ -4,8 +4,6 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,13 +14,8 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.GeneralSecurityException
-import java.security.KeyStore
 import java.util.UUID
 import java.util.concurrent.Executors
-import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Toggl Track: work blocks and break activities become time entries, started and stopped as the
@@ -35,7 +28,6 @@ import javax.crypto.spec.GCMParameterSpec
 object TogglSync {
     private const val TAG = "Toggl"
     private const val API = "https://api.track.toggl.com/api/v9"
-    private const val KEY_ALIAS = "toggl-token"
 
     val connected = MutableStateFlow(false)
     val enabled = MutableStateFlow(false)
@@ -46,13 +38,14 @@ object TogglSync {
 
     private lateinit var app: Context
     private val prefs get() = app.getSharedPreferences("toggl", Context.MODE_PRIVATE)
-    private val secret get() = app.getSharedPreferences("toggl_secret", Context.MODE_PRIVATE)
+    private lateinit var secret: Secret
     private val worker = Executors.newSingleThreadExecutor()
     private var entries: List<TogglEntry> = emptyList()
 
     fun init(ctx: Context) {
         app = ctx.applicationContext
-        connected.value = secret.contains("token") && prefs.getLong("wid", 0) != 0L
+        secret = Secret(app, "toggl_secret", "toggl-token")
+        connected.value = secret.saved && prefs.getLong("wid", 0) != 0L
         enabled.value = prefs.getBoolean("enabled", false)
         tags.value = prefs.getString("tags", null)?.split("\n")?.filter { it.isNotEmpty() }.orEmpty()
         mapping.value = prefs.all.filterKeys { it.startsWith("map_") }.map { (k, v) -> k.removePrefix("map_") to (v as? String).orEmpty() }.toMap()
@@ -72,7 +65,7 @@ object TogglSync {
             try {
                 val me = JSONObject(call("GET", "/me", t))
                 val wid = me.getLong("default_workspace_id")
-                saveToken(t)
+                secret.save(t)
                 prefs.edit().putLong("wid", wid).putBoolean("enabled", true).apply()
                 enabled.value = true
                 connected.value = true
@@ -91,7 +84,7 @@ object TogglSync {
     }
 
     fun disconnect() {
-        secret.edit().clear().apply()
+        secret.clear()
         prefs.edit().clear().apply()
         entries = emptyList()
         connected.value = false
@@ -112,7 +105,7 @@ object TogglSync {
 
     fun refreshTags() = worker.execute {
         try {
-            loadTags(token() ?: return@execute, prefs.getLong("wid", 0))
+            loadTags(secret.read() ?: return@execute, prefs.getLong("wid", 0))
             status.value = ""
         } catch (e: IOException) {
             status.value = "Couldn't load tags: ${e.message}"
@@ -200,7 +193,7 @@ object TogglSync {
 
     /** Sends what's pending, oldest first; stops at the first network error and retries on the next change or app start. */
     fun flush() = worker.execute {
-        val token = try { token() } catch (e: GeneralSecurityException) { Log.e(TAG, "Token unreadable", e); null } ?: return@execute
+        val token = try { secret.read() } catch (e: GeneralSecurityException) { Log.e(TAG, "Token unreadable", e); null } ?: return@execute
         val wid = prefs.getLong("wid", 0)
         val now = System.currentTimeMillis()
         // A phase too young to send sits here until it is old enough. A workday flushes on every phase
@@ -284,39 +277,6 @@ object TogglSync {
             throw IOException("Toggl HTTP $code ${err.take(200)}")
         }
         return c.inputStream.use { it.readBytes().decodeToString() }
-    }
-
-    // ---------- token storage ----------
-
-    private fun key(): SecretKey {
-        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (ks.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
-        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
-            init(
-                KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                    .build()
-            )
-        }.generateKey()
-    }
-
-    private fun saveToken(token: String) {
-        val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key()) }
-        val enc = c.doFinal(token.toByteArray())
-        secret.edit()
-            .putString("iv", Base64.encodeToString(c.iv, Base64.NO_WRAP))
-            .putString("token", Base64.encodeToString(enc, Base64.NO_WRAP))
-            .apply()
-    }
-
-    private fun token(): String? {
-        val iv = secret.getString("iv", null) ?: return null
-        val enc = secret.getString("token", null) ?: return null
-        val c = Cipher.getInstance("AES/GCM/NoPadding").apply {
-            init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
-        }
-        return c.doFinal(Base64.decode(enc, Base64.NO_WRAP)).decodeToString()
     }
 
     // ---------- queue storage ----------

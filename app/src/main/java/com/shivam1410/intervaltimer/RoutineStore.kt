@@ -118,7 +118,12 @@ object Routines {
     fun save(r: Routine) = replaceAll(mergeRoutines(all.value, listOf(r.copy(updatedAt = System.currentTimeMillis()))))
 
     /** Takes habit [habitId] out of routine [id] (the habit is ended separately). */
-    fun removeHabit(id: String, habitId: String) = update(id) { r -> r.copy(steps = r.steps.filterNot { it == habitStep(habitId) }) }
+    fun removeHabit(id: String, habitId: String) = removeHabits(id, setOf(habitId))
+
+    fun removeHabits(id: String, habitIds: Set<String>) {
+        val gone = habitIds.map(::habitStep).toSet()
+        update(id) { r -> r.copy(steps = r.steps.filterNot { it in gone }) }
+    }
 
     fun delete(id: String) = update(id) { it.copy(deleted = true) }
 
