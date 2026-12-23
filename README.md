@@ -35,13 +35,15 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   - **Plain exercises**: leave the link empty for your own exercise (tib raises, stairs, a shoulder
     isometric), with a "How to do it" note and, optionally, a short clip of the movement (video or GIF
     from the photo picker) that loops muted on the timer. Tib raises get a built-in animated figure
-- **Habits** (several at once): **Stretches** (the Library's catalogue row, or Settings › Stretches)
-  shows what you already have running — the movement's glyph, today's dose and the whole 30 days as a
-  strip — above a **catalogue** of fixed 30-day plans with built-in animated figures: **Tib raises**, **Calf raises**, **Shoulder
-  wall push** (a hold, in seconds), **Supraspinatus · 6 presses** (arm at 90° in / out / up / down, by the wall forward / back; 5 presses of 5 s each, a figure per move), **Wall sit**, **Glute bridge**
-  and **Squats**, with the way to make your own at the foot. Tap one to see the whole plan as day tiles, pick **Beginner** (10 × 1),
-  **Intermediate** (15 × 2) or **Advanced** (20 × 3), one more set each week (holds: 20 s / 30 s / 45 s), tap
-  any day to tweak it, set a reminder and **Start**. **Make your own** is there too (name chips, templates).
+- **Stretches** (the Library's catalogue row, or Settings › Stretches): a plain catalogue of the movements, each
+  with a built-in animated figure and how to do it: **Tib raises**, **Calf raises**, **Shoulder wall push** (a hold,
+  in seconds), **Supraspinatus · 6 presses** (arm at 90° in / out / up / down, by the wall forward / back; 5 presses
+  of 5 s each, a figure per move), **Wall sit**, **Glute bridge** and **Squats**. Tap one to add it to a routine you
+  have or a new one; a catalogue stretch only ever runs inside a routine. Adding it asks the level: **Beginner**
+  (10 × 1), **Intermediate** (15 × 2) or **Advanced** (20 × 3), one more set each week for four weeks (holds:
+  20 s / 30 s / 45 s), then that dose carries on
+- **Habits of your own** (several at once): **Make your own** at the foot of the catalogue (name chips, templates),
+  with its own length and reminder.
   Home shows the habits as a stacked deck (only the top card; done ones go under, **Next ›** for the rest): the animation, today's sets × reps, the note, **Completed** and **Start**
   (counts the reps with the figure, 30 s rest between sets, then marks the day done); **📅 Day x/30** opens its
   calendar (tap a day to change it, a past day to mark it done). Each habit has its own reminder with a
@@ -56,10 +58,12 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   with **Start** (runs the routine's timer and opens its first undone step; a timer already going asks first)
   and **Open** (just takes you there), and a *Still to do* nudge 30 min later if it isn't done; edit, add or delete routines in
   Settings › Habits & routines, which shows your day by time: one card per time with its routines (✏️ edit,
-  📅 the routine's calendar with its streak) and habits. A routine can hold your **habits** too (**+ Stretch**, or **Do it in** when
-  starting a plan), so a "10 am" routine runs your stretches with their figure and count, then your other
+  📅 the routine's calendar with its streak) and habits. A routine lasts **7, 21 or 30 days**, a custom number, or has **no end**: its
+  page counts the days, and past the last one its reminders stop and it offers another round (its stretches back at
+  day 1) or carrying on. A stretch in it never runs out before the routine does, and no step is ever skipped for
+  you. A routine can hold your **habits** too (**+ Stretch**), so a "10 am" routine runs your stretches with their figure and count, then your other
   steps; habits in a routine leave the Home deck. **+ Stretch** also offers the whole stretch catalog,
-  at the level you pick, and starts it for you. **+ Timer** puts a quick timer or one of your library items in
+  at the level you pick; taking a catalogue stretch out of its routine, or deleting the routine, ends it. **+ Timer** puts a quick timer or one of your library items in
   the routine (a 15-min walk in the evening, say): that step shows the activity with **▶ Start · N min**, runs
   it on the quick-timer engine with its clock, Pause and End right there, opens the video or file for a library
   item and records a walk in Strava, and the time lands in History. Only one timer runs at a time, so starting a
@@ -168,7 +172,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   merges across phones. Without sign-in it all stays local; Android's built-in Google backup
   still covers settings and history
 - **Making a routine** is a page, not a cramped dialog: **what it is** (icon and name), **what it asks
-  of you** (the steps, in order, each wearing its kind — TICK, STRETCH or TIMER) and **remind me**.
+  of you** (the steps, in order, each wearing its kind — TICK, STRETCH or TIMER) and **remind me**, with **for how long** (its days) between the last two.
   Three buttons add a step — **Tick off**, **Stretch**, **Timer** — and Stretch and Timer go straight
   to what you are picking. The reminder is one row that sets or clears the time — no switch to find twice
 - **A routine of one timer is that timer**: adding a timer step asks how long you want it for (tap the

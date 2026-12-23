@@ -44,16 +44,22 @@ object Habits {
 
     /** Starts a habit from today ([title], or linked to library exercise [itemId]); others keep running. */
     fun start(itemId: String, stages: List<Stage>, remindMin: Int? = DEFAULT_REMIND_MIN, title: String = ""): String {
-        val h = Habit(UUID.randomUUID().toString().take(8), itemId, LocalDate.now(), stages, remindMin, emptySet(), System.currentTimeMillis(), title = title)
-        replaceAll(all.value + h)
+        val h = draft(itemId, stages, remindMin, title)
+        add(listOf(h))
         return h.id
     }
 
-    /** A finished habit's Repeat: the same plan again from today; the finished one is ended. */
-    fun repeat(id: String) {
-        val old = all.value.firstOrNull { it.id == id } ?: return
-        end(id)
-        start(old.itemId, old.stages, old.remindMin, old.title)
+    /** A habit from today that isn't kept until [add]: a form can be left without leaving anything behind. */
+    fun draft(itemId: String, stages: List<Stage>, remindMin: Int?, title: String) =
+        Habit(UUID.randomUUID().toString().take(8), itemId, LocalDate.now(), stages, remindMin, emptySet(), System.currentTimeMillis(), title = title)
+
+    fun add(new: List<Habit>) { if (new.isNotEmpty()) replaceAll(all.value + new) }
+
+    /** Back to day 1 today, for the catalogue stretches of a routine starting a round; your own habits keep their days. */
+    fun restart(ids: Set<String>) {
+        if (ids.isEmpty()) return
+        val now = System.currentTimeMillis()
+        replaceAll(all.value.map { if (it.id in ids && !it.ended && it.isCatalogueStretch) it.copy(start = LocalDate.now(), updatedAt = now) else it })
     }
 
     /** New stages and reminder for a habit; its start date and done days stay. */
@@ -118,6 +124,8 @@ object Habits {
     }
 
     fun end(id: String) = update(id) { it.copy(ended = true) }
+
+    fun end(ids: Set<String>) = ids.forEach(::end)
 
     private fun update(id: String, change: (Habit) -> Habit) =
         replaceAll(all.value.map { if (it.id == id) change(it).copy(updatedAt = System.currentTimeMillis()) else it })

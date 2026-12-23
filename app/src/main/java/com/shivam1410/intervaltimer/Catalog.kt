@@ -70,4 +70,10 @@ fun planFor(e: CatalogEntry, level: Level): List<Stage> =
  * tried — the shelf offers what is new to you, not what you gave up on.
  */
 fun untriedPlans(habits: List<Habit>): List<CatalogEntry> =
-    CATALOG.filter { e -> habits.none { it.title == e.name || it.title.startsWith(e.name + " ·") } }
+    CATALOG.filter { e -> habits.none { it.isFrom(e) } }
+
+/** Whether this habit was made from catalogue entry [e], at any level. */
+fun Habit.isFrom(e: CatalogEntry) = title == e.name || title.startsWith(e.name + " ·")
+
+/** Added from the catalogue, so its title carries a level; your own habit named just "Squats" isn't one. */
+val Habit.isCatalogueStretch get() = CATALOG.any { title.startsWith(it.name + " ·") }

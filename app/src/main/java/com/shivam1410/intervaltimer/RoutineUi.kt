@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -78,6 +79,7 @@ fun RoutineScreen(id: String, autoStart: Boolean = false, onBack: () -> Unit) {
     val session by Timer.session.collectAsState()
     val timed = session.quick == "routine:$id" // this routine's own timer, running or just finished
     var started by remember(id) { mutableStateOf(false) }
+    var again by remember(id) { mutableStateOf(false) } // from the top: a stretch done today is done once more
     val ctx = LocalContext.current
     // A routine of one timer step runs as that timer, with nothing of the routine's own on screen.
     val onlyTimer = (routineSteps(r).singleOrNull() as? ActivityStep)?.takeIf { stepActivity(it.activityId) != null }
@@ -120,11 +122,13 @@ fun RoutineScreen(id: String, autoStart: Boolean = false, onBack: () -> Unit) {
     // day's record, the calendar and Home all go on saying it never happened.
     LaunchedEffect(finished) { if (finished && doneToday(r, today) == null) Routines.finish(r.id) }
 
+    // Its days are up: say so and ask, rather than quietly carrying on or quietly stopping.
+    if (!started && !timed && !finished && routineOver(r, today)) return RoutineOverCard(r, today, onBack)
     // The start card, until you start: not while its timer runs, and not once the routine is over. It used
     // to be skipped the moment one step had been done today, dropping you into the middle of the list with
     // no sight of what was already behind you — which is exactly when the overview is worth having.
     if (!started && !timed && !finished && doneToday(r, today) == null) {
-        return RoutineStartCard(r, habits, autoStart, onBack) { fromTop -> if (fromTop) step = 0; started = true }
+        return RoutineStartCard(r, habits, autoStart, onBack) { fromTop -> if (fromTop) { step = 0; again = true }; started = true }
     }
     // A routine of one timer step is that timer. Showing a second Start under the one you just pressed
     // was two taps and two screens to begin a walk.
@@ -147,11 +151,9 @@ fun RoutineScreen(id: String, autoStart: Boolean = false, onBack: () -> Unit) {
     }
     // A habit step's habit, when it can be done today (null: another kind of step, or a habit that's gone or finished).
     val habit = (current as? HabitStep)?.let { s -> habits.firstOrNull { it.id == s.habitId && !it.ended } }
-    val stage = habit?.let { it.stageOn(it.dayOf(today)) }
-    LaunchedEffect(step, current, stage == null) {
-        if (current is HabitStep && stage == null) next() // ended, deleted or past its 30 days: nothing to do here
-    }
-    val habitToDo = habit != null && stage != null && today !in habit.done
+    // Never skipped for you: a routine that ran through its own steps recorded a day you didn't do.
+    val stage = habit?.let { it.stageOn(it.planDay(today)) }
+    val habitToDo = habit != null && stage != null && (again || today !in habit.done)
 
     val steps = routineSteps(r)
     val typical by Routines.typical.collectAsState()
@@ -208,7 +210,7 @@ fun RoutineScreen(id: String, autoStart: Boolean = false, onBack: () -> Unit) {
                 }
                 DensityDots(routineDensity(r, today), r.done.keys, long = true)
             }
-            TextButton({ step = 0; started = true }, Modifier.align(Alignment.CenterHorizontally)) { Text("Run it again") }
+            TextButton({ step = 0; again = true; started = true }, Modifier.align(Alignment.CenterHorizontally)) { Text("Run it again") }
             Button(
                 onBack, Modifier.fillMaxWidth().padding(bottom = 20.dp).height(72.dp), shape = RoundedCornerShape(20.dp),
             ) { Text("Back to the day", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
@@ -235,7 +237,7 @@ fun RoutineScreen(id: String, autoStart: Boolean = false, onBack: () -> Unit) {
             verticalArrangement = Arrangement.Center,
         ) {
             val kind = when {
-                habit != null -> "STRETCH"
+                current is HabitStep -> "STRETCH"
                 current is ActivityStep -> "ON A TIMER"
                 else -> "TICK IT OFF"
             }
@@ -245,8 +247,11 @@ fun RoutineScreen(id: String, autoStart: Boolean = false, onBack: () -> Unit) {
             )
             if (habit != null && stage != null) {
                 Text(habitTitle(habit, items), Modifier.padding(top = 10.dp), fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                if (habitToDo) key(habit.id) { HabitDoer(habit, items, stage, habit.dayOf(today), onDone = ::next) }
+                if (habitToDo) key(habit.id) { HabitDoer(habit, items, stage, habit.planDay(today), progress = false, onDone = ::next) }
                 else Text("✓ Done today", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.headlineSmall, color = cs.primary)
+            } else if (current is HabitStep) {
+                Text("Stretch removed", Modifier.padding(top = 10.dp), fontSize = 28.sp, color = cs.onSurfaceVariant)
+                Text("Edit the routine to take it out or add another.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
             } else if (current is TextStep) {
                 Text(current.text, Modifier.padding(top = 10.dp), fontSize = 38.sp, fontWeight = FontWeight.Bold, lineHeight = 44.sp)
                 Text("No timer. Do it, then tap.", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
@@ -282,6 +287,36 @@ fun RoutineScreen(id: String, autoStart: Boolean = false, onBack: () -> Unit) {
             ::next, Modifier.fillMaxWidth().padding(bottom = 20.dp).height(72.dp), shape = RoundedCornerShape(20.dp),
         ) { Text("Done", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
         else Spacer(Modifier.height(20.dp))
+    }
+}
+
+/** A routine past its last day: how it went, then another round or no end at all. */
+@Composable
+private fun RoutineOverCard(r: Routine, today: LocalDate, onBack: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val days = r.days ?: return
+    val kept = r.start?.let { from -> r.done.keys.count { !it.isBefore(from) && it.isBefore(from.plusDays(days.toLong())) } } ?: 0
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+        RoundIcon(R.drawable.ic_chevron_down, "Back to the day", Modifier.padding(top = 6.dp), onClick = onBack)
+        Column(
+            Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(r.emoji, fontSize = 56.sp)
+            Text(
+                "$days days of ${r.name} are up", Modifier.padding(top = 16.dp), fontSize = 28.sp,
+                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 34.sp,
+            )
+            Text(
+                (if (kept > 0) "You did it on $kept of them. " else "") + "Go again from day 1, or carry on as you are with no end date.",
+                Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium,
+                color = cs.onSurfaceVariant, textAlign = TextAlign.Center,
+            )
+        }
+        TextButton({ Routines.save(withLength(r, null, today)) }, Modifier.align(Alignment.CenterHorizontally)) { Text("Carry on, no end") }
+        Button(
+            { Routines.startRound(r) }, Modifier.fillMaxWidth().padding(bottom = 20.dp).height(72.dp), shape = RoundedCornerShape(20.dp),
+        ) { Text("Another $days days", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -360,7 +395,8 @@ private fun RoutineStartCard(r: Routine, habits: List<Habit>, autoStart: Boolean
             Text(
                 // "0 of 6 done" is the printed zero the rest of the app refuses: nothing done is a fact
                 // about today, not a score. Once something is done the count says which.
-                (if (alreadyDone == 0) "None done today" else "$alreadyDone of ${steps.size} done") +
+                (routineDay(r, today)?.let { "Day $it of ${r.days} · " } ?: "") +
+                    (if (alreadyDone == 0) "None done today" else "$alreadyDone of ${steps.size} done") +
                     (leftMin?.let { if (alreadyDone == 0) " · about $it minutes" else " · about $it minutes left" } ?: ""),
                 Modifier.padding(top = 7.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
             )
@@ -450,7 +486,7 @@ private fun StepPreview(
 ) {
     val cs = MaterialTheme.colorScheme
     val habit = (st as? HabitStep)?.let { s -> habits.firstOrNull { it.id == s.habitId && !it.ended } }
-    val stage = habit?.let { it.stageOn(it.dayOf(today)) }
+    val stage = habit?.let { it.stageOn(it.planDay(today)) }
     val act = (st as? ActivityStep)?.let { stepActivity(it.activityId) }
     val done = habit != null && today in habit.done
     val name = when (st) {
@@ -460,7 +496,7 @@ private fun StepPreview(
     }
     val meta = when (st) {
         is TextStep -> "Tick it off"
-        is HabitStep -> habit?.let { "Habit \u00b7 day ${it.dayOf(today)} of ${it.totalDays}" } ?: "No longer running"
+        is HabitStep -> if (habit != null) "Stretch" else "No longer running"
         is ActivityStep -> "Quick timer" + (act?.id?.let { if (Strava.sportFor(it) != null) " · records in Strava" else "" } ?: "")
     }
     val right = when (st) {
@@ -517,9 +553,12 @@ private fun RoutineClock(session: Session) {
     }
 }
 
-/** Name, emoji, steps (edit, add, remove, move up) and a daily reminder; Save, Delete or Cancel. */
+/**
+ * Name, emoji, steps (edit, add, remove, move up), how many days and a daily reminder; Save, Delete or Cancel.
+ * [adding]: a stretch picked in the catalogue, so the form opens asking its level.
+ */
 @Composable
-internal fun RoutineEditor(r: Routine, isNew: Boolean, onDismiss: () -> Unit) {
+internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = null, onDismiss: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     var name by remember { mutableStateOf(r.name) }
     var emoji by remember { mutableStateOf(r.emoji) }
@@ -532,17 +571,32 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, onDismiss: () -> Unit) {
     var timerFor by remember { mutableStateOf<Activity?>(null) }
     var timerMin by remember { mutableIntStateOf(DEFAULT_ROUTINE_MIN) }
     var timerAt by remember { mutableStateOf<Int?>(null) } // the step being changed; null while adding
-    var level by remember { mutableStateOf(Level.BEGINNER) }
+    var levelFor by remember { mutableStateOf(adding) } // a catalogue stretch waiting for its level
+    var days by remember { mutableStateOf(r.days) }
+    var customDays by remember { mutableStateOf(r.days != null && r.days !in ROUTINE_LENGTHS) }
+    var drafts by remember { mutableStateOf(emptyList<Habit>()) } // stretches picked here, kept only by Save
     val clean = steps.map { it.trim() }.filter { it.isNotEmpty() }
-    val habits by Habits.all.collectAsState()
+    val habits = Habits.all.collectAsState().value + drafts
     val items by Library.items.collectAsState()
     val all by Routines.all.collectAsState()
     // Habits you can add: running and not already in a routine (this one included).
     val taken = habitsInRoutines(all.filter { it.id != r.id }) + steps.mapNotNull { (stepOf(it) as? HabitStep)?.habitId }
-    val free = habits.filter { !it.ended && it.id !in taken }
-    // Stretches you can start here: the catalog, minus the ones already running.
-    // ponytail: matched by the name a catalog habit is started with ("Supraspinatus · 6 presses · Beginner").
-    val catalog = CATALOG.filterNot { e -> habits.any { !it.ended && it.title.startsWith(e.name) } }
+    val free = habits.filter { !it.ended && it.id !in taken && it !in drafts }
+    // Stretches you can start here: the catalogue, minus the ones already a step or offered as running above.
+    val here = steps.mapNotNull { (stepOf(it) as? HabitStep)?.habitId }
+    val catalog = CATALOG.filterNot { e -> habits.any { !it.ended && it.isFrom(e) && (it.id in here || it in free) } }
+    // Catalogue stretches this leaves without a routine end here.
+    fun endLeftOut(after: List<String>) = Habits.end(stretchesLeftOut(r.steps, after, Habits.all.value))
+    fun save() {
+        val today = LocalDate.now()
+        val saved = withLength(r.copy(name = name.trim(), emoji = emoji.ifBlank { "⭐" }, steps = clean, remindMin = remind), days, today)
+        Habits.add(drafts.filter { habitStep(it.id) in clean })
+        Routines.save(saved)
+        // A first length starts now, so its stretches do too.
+        if (saved.start != null && r.start == null) Routines.restartStretches(saved)
+        endLeftOut(clean)
+        onDismiss()
+    }
     // Timers you can add: the built-in quick timers and your own library items, both run by the same engine.
     if (pickingTimer) AlertDialog(
         onDismissRequest = { pickingTimer = false },
@@ -606,15 +660,10 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, onDismiss: () -> Unit) {
                 }
                 if (catalog.isNotEmpty()) {
                     Text("Stretch catalog", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Level.entries.forEach { lv -> FilterChip(level == lv, { level = lv }, { Text(lv.label) }) }
-                    }
                     catalog.forEach { e ->
                         Row(
                             Modifier.fillMaxWidth().clickable {
-                                // Starts it with no reminder of its own: the routine's time is when you do it.
-                                val id = Habits.start("", planFor(e, level), null, "${e.name} · ${level.label}")
-                                steps = steps.filter { it.isNotBlank() } + habitStep(id)
+                                levelFor = e
                                 picking = false
                             }.padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -730,6 +779,16 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, onDismiss: () -> Unit) {
                         AddStep("Timer", Modifier.weight(1f)) { pickingTimer = true }
                     }
 
+                    FormLabel("FOR HOW LONG")
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ROUTINE_LENGTHS.forEach { d ->
+                            FilterChip(!customDays && days == d, { days = d; customDays = false }, { Text("$d days") })
+                        }
+                        FilterChip(customDays, { customDays = true; days = days ?: DEFAULT_ROUTINE_DAYS }, { Text("Custom") })
+                        FilterChip(days == null, { days = null; customDays = false }, { Text("No end") })
+                    }
+                    if (customDays) Stepper("Days", days ?: DEFAULT_ROUTINE_DAYS, "", 1..365) { days = it }
+
                     FormLabel("REMIND ME")
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cs.surface)
@@ -763,22 +822,50 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, onDismiss: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     if (!isNew) TextButton(
-                        { Routines.delete(r.id); onDismiss() },
+                        { Routines.delete(r.id); endLeftOut(emptyList()); onDismiss() },
                         colors = ButtonDefaults.textButtonColors(contentColor = cs.error),
                     ) { Text("Delete") }
                     Spacer(Modifier.weight(1f))
                     TextButton(onDismiss) { Text("Cancel") }
                     Button(
-                        {
-                            Routines.save(r.copy(name = name.trim(), emoji = emoji.ifBlank { "⭐" }, steps = clean, remindMin = remind))
-                            onDismiss()
-                        },
+                        ::save,
                         enabled = name.isNotBlank() && clean.isNotEmpty(),
                         shape = RoundedCornerShape(14.dp),
                     ) { Text("Save") }
                 }
             }
         }
+    }
+    // After the form, so it opens on top of it when the catalogue brings you straight here.
+    levelFor?.let { e ->
+        AlertDialog(
+            onDismissRequest = { levelFor = null },
+            title = { Text(e.name) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Which level?", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                    Level.entries.forEach { lv ->
+                        val plan = planFor(e, lv)
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(cs.surfaceContainerHighest)
+                                .clickable(onClickLabel = "Add at this level") {
+                                    // No reminder of its own: the routine's time is when you do it.
+                                    val h = Habits.draft("", plan, null, "${e.name} · ${lv.label}")
+                                    drafts = drafts + h
+                                    steps = steps.filter { it.isNotBlank() } + habitStep(h.id)
+                                    levelFor = null
+                                }.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(lv.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                            Text(label(plan.first()), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                        }
+                    }
+                    if (e.grow) Text("One more set each week, for four weeks.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                }
+            },
+            confirmButton = { TextButton({ levelFor = null }) { Text("Cancel") } },
+        )
     }
 }
 
@@ -873,7 +960,8 @@ fun RoutineCalendarScreen(id: String, onBack: () -> Unit) {
         // How often, not how unbroken: a run of days is a number one missed Tuesday destroys, and a
         // number like that earns avoidance rather than effort. The count stays; the streak goes.
         Text(
-            "${doneInLast(r, today, 30)} of the last 30 days",
+            (routineDay(r, today)?.let { if (routineOver(r, today)) "${r.days} days finished · " else "Day $it of ${r.days} · " } ?: "") +
+                "${doneInLast(r, today, 30)} of the last 30 days",
             color = cs.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp),
         )
         Row(Modifier.fillMaxWidth()) {
@@ -937,6 +1025,6 @@ private fun stepLabel(st: RoutineStep?, habits: List<Habit>, items: List<Library
     is TextStep -> st.text
     is ActivityStep -> stepActivity(st.activityId)?.name
     is HabitStep -> habits.firstOrNull { it.id == st.habitId && !it.ended }?.let { h ->
-        habitTitle(h, items) + (h.stageOn(h.dayOf(today))?.let { " · ${label(it)}" } ?: "")
+        habitTitle(h, items) + (h.stageOn(h.planDay(today))?.let { " · ${label(it)}" } ?: "")
     }
 }
