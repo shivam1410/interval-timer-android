@@ -61,7 +61,7 @@ fun SettingsScreen(s: Settings, start: String = "", onBack: () -> Unit) {
     // Where a habit's calendar goes back to: it opens from Habits & routines and from Stretches, and
     // landing on the other one is a small, repeated disorientation.
     var habitBack by rememberSaveable { mutableStateOf("habits") }
-    var sub by rememberSaveable { mutableStateOf(start) } // "", "profile", "notifications", "toggl", "habits", "stretches", "openai", "plan:<id>", "habit:<id>"
+    var sub by rememberSaveable { mutableStateOf(start) } // "", "profile", "notifications", "toggl", "calendar", "habits", "stretches", "openai", "plan:<id>", "habit:<id>"
     val own by OwnStretches.all.collectAsState()
     fun back() = when {
         sub.startsWith("plan:") || sub == NEW_STRETCH -> sub = "stretches"
@@ -79,7 +79,7 @@ fun SettingsScreen(s: Settings, start: String = "", onBack: () -> Unit) {
     }
     if (sub.startsWith("habit:")) return HabitCalendarScreen(sub.removePrefix("habit:")) { back() }
     if (sub.startsWith("routine-cal:")) return RoutineCalendarScreen(sub.removePrefix("routine-cal:")) { back() }
-    val title = when (sub) { "profile" -> "Profile"; "notifications" -> "Alerts and cues"; "toggl" -> "Toggl Track"; "openai" -> "OpenAI"; "habits" -> "Habits & routines"; "stretches" -> "Stretches"; "icon" -> "App icon"; else -> "Settings" }
+    val title = when (sub) { "profile" -> "Profile"; "notifications" -> "Alerts and cues"; "toggl" -> "Toggl Track"; "calendar" -> "Calendar"; "openai" -> "OpenAI"; "habits" -> "Habits & routines"; "stretches" -> "Stretches"; "icon" -> "App icon"; else -> "Settings" }
     // The boards give each page a quiet line saying what is on it, not just its name.
     val subtitle = when (sub) {
         "stretches" -> "${catalogue(own).size} to choose from"
@@ -97,6 +97,7 @@ fun SettingsScreen(s: Settings, start: String = "", onBack: () -> Unit) {
                 "profile" -> ProfilePage()
                 "notifications" -> NotificationsPage(s)
                 "toggl" -> TogglSection()
+                "calendar" -> CalendarSection()
                 "openai" -> OpenAiSection()
                 "habits" -> HabitsPage { habitBack = "habits"; sub = it }
                 "stretches" -> StretchesPage { habitBack = "stretches"; sub = it }
@@ -140,6 +141,13 @@ private fun SettingsList(open: (String) -> Unit) {
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text("Stretches", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("${catalogue(own).size} to add to a routine · make your own", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            }
+        }
+        Entry(open = { open("calendar") }) {
+            Glyph { Text("📅", fontSize = 25.sp) }
+            Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                Text("Calendar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(calendarLine(), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
         }
         }

@@ -98,6 +98,10 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   break you cut short or a mistaken tap never appears in Toggl at all, rather than appearing and being
   deleted a minute later. Offline changes are queued and sent later with their real times; Discard
   deletes that session's entries from Toggl too
+- **Calendar** (Settings, off until you turn it on): today's events from the calendars already on your phone, among
+  your routines in Home's day, all-day ones first; tap one to open it in your calendar app. Tick which calendars to
+  show: it starts with the ones showing in your calendar app, and one added later waits to be ticked. Events you
+  declined stay out. It only reads (Android asks you once), keeps no copy and sends nothing; the ticks stay on this phone
 - **OpenAI** (Settings, optional): paste an OpenAI API key to have figures drawn for your own stretches. The key is
   stored encrypted on the phone, never synced or backed up. Each try sends the stretch's name, how to do it, whether
   it is reps or a hold and, when you ask for another, the last figure and what you said was off; it is billed to your
@@ -129,7 +133,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   out of the days there were. It says nothing until there are three to count, so a bad week is a gap
   rather than a number you broke; tap it for History
 - **Settings** (tap your photo): three groups, what you touch daily first — **Your day** (Habits &
-  routines, Stretches), **When it speaks** (gong / vibration / volume, lock screen, daily reminder,
+  routines, Stretches, Calendar), **When it speaks** (gong / vibration / volume, lock screen, daily reminder,
   cues, nudges) and **Elsewhere** (account and Drive sync, Toggl Track, OpenAI, app icon), with the version
   at the foot
 - **Breaks start with a 2-min prepare phase**; on the break screen you choose the activity (your
