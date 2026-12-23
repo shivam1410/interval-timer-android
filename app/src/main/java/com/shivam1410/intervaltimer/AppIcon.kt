@@ -9,6 +9,12 @@ data class AppIconOption(val id: String, val label: String)
 
 val APP_ICONS = listOf(
     AppIconOption("flat", "Flat gong"),
+    AppIconOption("rings", "The gong rings"),
+    AppIconOption("halves", "Work and rest"),
+    AppIconOption("day", "The day"),
+    AppIconOption("sun", "Across the day"),
+    AppIconOption("standup", "Stand up"),
+    AppIconOption("leaf", "Timed rest"),
     AppIconOption("classic", "Gong (classic)"),
     AppIconOption("night", "Gong at night"),
     AppIconOption("ripple", "Gong ripples"),

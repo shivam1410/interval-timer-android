@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- The gong rings. Themed-icon silhouette: alpha only. -->
+    <group android:translateX="18" android:translateY="18">
+        <path android:pathData="M24,36a12,12 0 1,0 24,0a12,12 0 1,0 -24,0zM31.5,36a4.5,4.5 0 1,0 9.0,0a4.5,4.5 0 1,0 -9.0,0z" android:fillColor="#FF000000" android:fillType="evenOdd" />
+        <path android:pathData="M50.1,25A18,18 0 0,1 50.1,47" android:strokeColor="#FF000000" android:strokeWidth="4.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M21.9,25A18,18 0 0,0 21.9,47" android:strokeColor="#FF000000" android:strokeWidth="4.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M56.5,19A26,26 0 0,1 56.5,53" android:strokeColor="#FF000000" android:strokeWidth="4.5" android:strokeAlpha="0.55" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M15.5,19A26,26 0 0,0 15.5,53" android:strokeColor="#FF000000" android:strokeWidth="4.5" android:strokeAlpha="0.55" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

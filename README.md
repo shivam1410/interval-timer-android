@@ -89,7 +89,8 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
     It opens in the app you pick ("Play with…")
 - **Icons** (Settings): the pictures inside the app are **simple icons** (work blue, rest green, movement purple)
   or **emoji**, whichever you like. An emoji of your own with no simple icon stays an emoji.
-  **On your home screen**, pick one of eight launcher icons (the flat gong, the classic gong, three more gongs, the interval
+  **On your home screen**, pick one of fourteen launcher icons (the flat gong, a gong ringing, work and rest,
+  the day's list, the sun across the day, standing up, a leaf in the timer ring, the classic gong, three more gongs, the interval
   ring, a stretch figure, a focus dot). Some launchers take a few seconds, or drop the home-screen icon, when
   it changes: add it again from the app drawer
 - **Toggl Track** (Settings): paste your API token (stored encrypted on the phone, never synced). Work
@@ -172,7 +173,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   picker or the focus music, today's totals, and the way to end or throw away what is running
 - **End and Save / Discard**: one row — Discard (left), Keep going, End and Save (right). End and
   Save keeps what you've done in History; Discard throws the session away. Stretches under a minute (from skipping through unused slots) don't show in the day view
-- **Activities**: every break stretch remembers its activity, so a day lists "😌 NSDR 20 min" and History
+- **Activities**: every break stretch remembers its activity, so a day lists "💤 NSDR 20 min" and History
   shows time per activity (library items included) over the last 30 days. Ambient sounds played
   from home are logged as their own line, not as break time, and sync across phones via Drive
 - **Progress**: how often you showed up ("9 of the last 14 days", in a card of its own, and nothing at
