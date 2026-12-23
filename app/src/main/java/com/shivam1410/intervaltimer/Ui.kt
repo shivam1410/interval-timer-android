@@ -494,7 +494,7 @@ private fun StartAt(pick: Long?, now: Long, onPick: (Long?) -> Unit) {
 @Composable
 private fun ScheduledLine(at: Long) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("⏰ Starts at ${clock(at)}", Modifier.weight(1f), color = MaterialTheme.colorScheme.primary)
+        PicText("⏰ Starts at ${clock(at)}", Modifier.weight(1f), color = MaterialTheme.colorScheme.primary)
         TextButton({ Timer.scheduleStart(null) }) { Text("Cancel") }
     }
 }
@@ -714,9 +714,9 @@ private fun QuickTimers(onQuick: (String) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(cs.surfaceContainerHighest),
+                    Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(picTile(a.emoji)),
                     contentAlignment = Alignment.Center,
-                ) { Text(a.emoji, fontSize = 18.sp) }
+                ) { PicText(a.emoji, fontSize = 18.sp) }
                 Column(Modifier.weight(1f).padding(start = 11.dp)) {
                     Text(a.name, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     // The hint is written as a sentence or two; the row has space for the first.
@@ -763,7 +763,7 @@ internal fun RowScope.Tile(
             .combinedClickable(onClickLabel = label, onLongClickLabel = onLongClick?.let { "Edit" }, onLongClick = onLongClick, onClick = onClick).padding(vertical = if (compact) 10.dp else 14.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(emoji, fontSize = if (compact) 22.sp else 28.sp)
+        PicText(emoji, fontSize = if (compact) 22.sp else 28.sp, color = if (bg == MaterialTheme.colorScheme.primary) fg else Color.Unspecified)
         Text(name, style = MaterialTheme.typography.labelMedium, color = fg, maxLines = 2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
         if (caption.isNotEmpty()) Text(caption, style = MaterialTheme.typography.labelSmall, color = sub)
     }
@@ -1277,7 +1277,7 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
         // thing with its name on it.
         blocks.filter { (it.ms >= MIN || it == current) && !it.label.startsWith("routine:") }.forEach { b ->
             // "😌 NSDR": the one lookup that owns up to a deleted library item.
-            val emoji = if (b.label.isEmpty()) "☕" else activityLabel(b.label).substringBefore(' ')
+            val emoji = if (b.label.isEmpty()) "🌿" else activityLabel(b.label).substringBefore(' ')
             val name = if (b.label.isEmpty()) "" else activityLabel(b.label).substringAfter(' ')
             val right = if (b == current) "now" else fmtDur(b.ms)
             add(
@@ -1358,10 +1358,14 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(11.dp),
                 ) {
+                    // An event keeps its calendar page, unless it is one the simple icons have a picture of.
+                    val simple by IconStyle.simple.collectAsState()
+                    val picture = r.event?.let { eventPicture(r.name) }
+                    val glyph = if (r.event == null) r.glyph else picture?.takeIf { simple }
                     Box(
-                        Modifier.size(32.dp).clip(RoundedCornerShape(12.dp)).background(cs.surfaceContainerHighest),
+                        Modifier.size(32.dp).clip(RoundedCornerShape(12.dp)).background(picTile(glyph.orEmpty())),
                         contentAlignment = Alignment.Center,
-                    ) { if (r.event != null) CalendarPage(calendarColor(r.event.color), eventPicture(r.name)) else Text(r.glyph, fontSize = 15.sp) }
+                    ) { if (glyph != null) PicText(glyph, fontSize = 15.sp) else if (r.event != null) CalendarPage(calendarColor(r.event.color), picture) }
                     Column(Modifier.weight(1f)) {
                         Text(
                             r.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
@@ -1403,7 +1407,7 @@ internal fun ScreenBar(
     ) {
         RoundIcon(R.drawable.ic_chevron_down, "Back", onClick = onBack)
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            PicText(title, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             subtitle?.let {
                 Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }

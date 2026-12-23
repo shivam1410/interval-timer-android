@@ -82,6 +82,9 @@ private val PICTURES = listOf(
     "🎧" to "focus|focus time|deep work",
 ).map { (picture, words) -> picture to Regex("(?<![\\p{L}\\p{N}])(?:$words)s?(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE) }
 
+/** Every picture an event can get. */
+val EVENT_PICTURES = PICTURES.map { it.first }
+
 /** Null: the title doesn't say, and the page shows the date. */
 fun eventPicture(title: String): String? = PICTURES.firstOrNull { (_, words) -> words.containsMatchIn(title) }?.first
 

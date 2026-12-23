@@ -13,6 +13,7 @@ class App : Application() {
         TogglSync.init(this)
         FigureAi.init(this)
         DeviceCalendar.init(this)
+        IconStyle.init(this)
         Timer.init(this)
         Media.init(this)
         History.init(this)

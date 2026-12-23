@@ -177,7 +177,7 @@ fun RoutineScreen(id: String, autoStart: Boolean = false, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundIcon(R.drawable.ic_chevron_down, "Leave the routine", onClick = onBack)
-            Text(
+            PicText(
                 "${r.emoji} ${r.name.uppercase()}", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp, color = cs.onSurfaceVariant,
                 textAlign = TextAlign.Center, maxLines = 1,
@@ -317,7 +317,7 @@ private fun RoutineOverCard(r: Routine, today: LocalDate, onBack: () -> Unit) {
             Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(r.emoji, fontSize = 56.sp)
+            PicText(r.emoji, fontSize = 56.sp)
             Text(
                 "$days days of ${r.name} are up", Modifier.padding(top = 16.dp), fontSize = 28.sp,
                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 34.sp,
@@ -382,9 +382,9 @@ private fun RoutineStartCard(r: Routine, habits: List<Habit>, autoStart: Boolean
         ) {
             RoundIcon(R.drawable.ic_chevron_down, "Back to the day", onClick = onBack)
             Box(
-                Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(cs.secondaryContainer),
+                Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(picTile(r.emoji)),
                 contentAlignment = Alignment.Center,
-            ) { Text(r.emoji, fontSize = 17.sp) }
+            ) { PicText(r.emoji, fontSize = 17.sp) }
             Column(Modifier.weight(1f)) {
                 Text(r.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
@@ -629,7 +629,7 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
                         }.padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(a.emoji, Modifier.width(40.dp), style = MaterialTheme.typography.titleLarge)
+                        PicText(a.emoji, Modifier.width(40.dp), style = MaterialTheme.typography.titleLarge)
                         Text(a.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                         Text("${a.quickMin ?: DEFAULT_ROUTINE_MIN} min", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -644,7 +644,7 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
             title = { Text("How long?") },
             text = {
                 Column {
-                    Text("${a.emoji} ${a.name}", style = MaterialTheme.typography.titleMedium)
+                    PicText("${a.emoji} ${a.name}", style = MaterialTheme.typography.titleMedium)
                     Text(a.hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Stepper("Each time", timerMin, "min", 1..180) { timerMin = it }
                 }

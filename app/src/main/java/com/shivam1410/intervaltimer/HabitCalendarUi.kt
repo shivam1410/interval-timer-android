@@ -79,7 +79,7 @@ fun HabitCalendarScreen(habitId: String, onBack: () -> Unit) {
         Text("Tap today or a later day to change it. Tap a past day to mark it done.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
         Spacer(Modifier.height(16.dp))
         if (owner == null) ReminderRow(h.remindMin) { Habits.edit(h.id, h.stages, it) }
-        else Text(
+        else PicText(
             "Part of ${owner.emoji} ${owner.name}" + (owner.remindMin?.let { " \u00b7 ${fmtMinute(it)}" } ?: "") +
                 ", so it has no reminder of its own.",
             color = cs.onSurfaceVariant,

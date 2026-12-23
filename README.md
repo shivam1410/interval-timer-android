@@ -87,7 +87,9 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   - **MP3 / MP4 files**: share one from Files, Downloads or any app -> Interval Timer. It's kept in the app
     (up to 500 MB) and backed up to your Drive's hidden app folder, so your other phone gets it too.
     It opens in the app you pick ("Play with…")
-- **App icon** (Settings): pick one of seven launcher icons (the classic gong, three more gongs, the interval
+- **Icons** (Settings): the pictures inside the app are **simple icons** (work blue, rest green, movement purple)
+  or **emoji**, whichever you like. An emoji of your own with no simple icon stays an emoji.
+  **On your home screen**, pick one of seven launcher icons (the classic gong, three more gongs, the interval
   ring, a stretch figure, a focus dot). Some launchers take a few seconds, or drop the home-screen icon, when
   it changes: add it again from the app drawer
 - **Toggl Track** (Settings): paste your API token (stored encrypted on the phone, never synced). Work
@@ -137,7 +139,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   rather than a number you broke; tap it for History
 - **Settings** (tap your photo on Home, while a timer runs too): three groups, what you touch daily first — **Your day** (Habits &
   routines, Stretches, Calendar), **When it speaks** (gong / vibration / volume, lock screen, daily reminder,
-  cues, nudges) and **Elsewhere** (account and Drive sync, Toggl Track, OpenAI, app icon), with the version
+  cues, nudges) and **Elsewhere** (account and Drive sync, Toggl Track, OpenAI, icons), with the version
   at the foot
 - **Breaks start with a 2-min prepare phase**; on the break screen you choose the activity (your
   library is there too, folded under "My library")

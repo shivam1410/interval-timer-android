@@ -100,7 +100,7 @@ private fun Permission(text: String, button: String, onClick: () -> Unit) {
 private fun AppRow(label: String, on: Boolean, minutes: Int, onToggle: (Boolean) -> Unit, onMinutes: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f))
+        PicText(label, Modifier.weight(1f))
         if (on) Box {
             TextButton({ open = true }) { Text("after $minutes min ▾") }
             DropdownMenu(open, { open = false }) {

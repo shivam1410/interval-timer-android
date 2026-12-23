@@ -92,7 +92,7 @@ private fun SlotCard(slot: Slot, habits: List<Habit>, items: List<LibraryItem>, 
             val inside = routineSteps(r).filterIsInstance<HabitStep>().mapNotNull { s -> habits.firstOrNull { it.id == s.habitId && !it.ended } }
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("${r.emoji}  ${r.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    PicText("${r.emoji}  ${r.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     // One status for the whole routine instead of a line per habit.
                     val doneHabits = inside.count { today in it.done }
                     Text(
@@ -128,7 +128,7 @@ private fun SlotCard(slot: Slot, habits: List<Habit>, items: List<LibraryItem>, 
                     // A timer step: the activity or library item it runs, and how long for.
                     is ActivityStep -> stepActivity(st.activityId).let { a ->
                         Row(Modifier.padding(start = 20.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                            Text("⏱", Modifier.width(28.dp), color = cs.onSurfaceVariant)
+                            PicText("⏱", Modifier.width(28.dp), color = cs.onSurfaceVariant)
                             Text(a?.let { "${it.name} · ${it.quickMin ?: DEFAULT_ROUTINE_MIN} min" } ?: "Removed timer", style = MaterialTheme.typography.bodyLarge)
                         }
                     }
@@ -146,7 +146,7 @@ private fun SlotCard(slot: Slot, habits: List<Habit>, items: List<LibraryItem>, 
 private fun AddRow(icon: String, title: String, sub: String, enabled: Boolean = true, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Row(card().clickable(enabled, onClickLabel = title, onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(icon, fontSize = 20.sp)
+        PicText(icon, fontSize = 20.sp)
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(sub, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
@@ -200,7 +200,7 @@ fun StretchThumb(e: CatalogEntry, size: Dp) {
     val own = OwnStretches.all.collectAsState().value.firstOrNull { ownDemo(it.id) == e.id }
     val still = own != null && own.figure.isEmpty() && own.clip.isEmpty()
     Box(Modifier.width(size), contentAlignment = Alignment.Center) {
-        if (still) Text("🤸", fontSize = 25.sp) else MovementDemo(e.demos.first(), size)
+        if (still) PicText("🤸", fontSize = 25.sp) else MovementDemo(e.demos.first(), size)
     }
 }
 
