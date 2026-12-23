@@ -143,17 +143,23 @@ fun ordinal(n: Int): String = n.toString() + when {
 fun dropBlips(segs: List<Segment>, keepLast: Boolean): List<Segment> =
     segs.filterIndexed { i, s -> s.ms >= MIN || (keepLast && i == segs.lastIndex) }
 
+/** One work block or one break of the day, however many pieces it was logged in. [ms] leaves pauses out. */
+data class Stretch(val start: Long, val end: Long, val ms: Long, val work: Boolean, val label: String, val workday: Boolean)
+
+// ponytail: a gap this short is a pause, a longer one a new block; log the phase index if that ever misreads.
+private const val PAUSE_MS = 30 * MIN
+
 /**
- * What the workday itself came to: "4h 10m of work, 44m of breaks" over the plain stretches of a day.
- * The stretches you chose an activity for are their own things and are left out. Null when none ran.
+ * The day block by block, for Home's list. One break is logged as its prepare, its activity and any
+ * overtime, and a pause cuts a block in two: each comes back as the one thing it was. [Stretch.workday]
+ * is false for what you started on its own (a walk), which only ever has its activity's label.
  */
-fun workdayLine(segs: List<Segment>): String? {
-    val plain = segs.filter { it.label.isEmpty() }
-    if (plain.isEmpty()) return null
-    val work = plain.filter { it.work }.sumOf { it.ms }
-    val rest = plain.filterNot { it.work }.sumOf { it.ms }
-    return listOfNotNull(
-        work.takeIf { it > 0 }?.let { "${fmtDur(it)} work" },
-        rest.takeIf { it > 0 }?.let { "${fmtDur(it)} breaks" },
-    ).joinToString(" · ").ifEmpty { null }
+fun stretches(segs: List<Segment>): List<Stretch> = segs.fold(emptyList()) { acc, s ->
+    val last = acc.lastOrNull()
+    val same = last != null && last.work == s.work && when {
+        s.start == last.end -> last.label.isEmpty() || last.label == s.label
+        else -> last.workday && last.label == s.label && s.start - last.end in 0..PAUSE_MS
+    }
+    if (last != null && same) acc.dropLast(1) + last.copy(end = s.end, ms = last.ms + s.ms, label = s.label)
+    else acc + Stretch(s.start, s.end, s.ms, s.work, s.label, workday = s.label.isEmpty())
 }

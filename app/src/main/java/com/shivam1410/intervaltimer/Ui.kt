@@ -1265,33 +1265,28 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
     val habitTimes by Habits.times.collectAsState()
     val stored by History.timelines.collectAsState()
     val session by Timer.session.collectAsState()
-    val dayRec = History.days.collectAsState().value.firstOrNull { it.date == today }
-    val segs = remember(stored, session, now) {
-        dropBlips(joined(History.timeline(today, session, Timer.plan, now)), keepLast = false)
-    }
-    // What is still running is not behind you yet, so it is not struck through.
-    val running = session.running(Timer.plan)
+    val blocks = remember(stored, session, now) { stretches(History.timeline(today, session, Timer.plan, now)) }
+    // What is still running (or paused) is not behind you yet, so it is not struck through.
+    val current = blocks.lastOrNull()?.takeIf { session.running(Timer.plan) && it.end > session.startedAt }
     val live = routines.filterNot { it.deleted }
     val events = rememberEvents(today)
     val ctx = LocalContext.current
     val rows = buildList {
-        // The workday as one entry: the wave above already draws every block of it.
-        val plain = segs.filter { it.label.isEmpty() }
-        if (plain.isNotEmpty()) {
-            val n = dayRec?.cycles ?: 0
+        // Every work block and break on its own, and each thing you started by itself. Under a minute is a
+        // skip, not a block. A routine's own timer is left to the routine's row, which says the same
+        // thing with its name on it.
+        blocks.filter { (it.ms >= MIN || it == current) && !it.label.startsWith("routine:") }.forEach { b ->
+            // "😌 NSDR": the one lookup that owns up to a deleted library item.
+            val emoji = if (b.label.isEmpty()) "☕" else activityLabel(b.label).substringBefore(' ')
+            val name = if (b.label.isEmpty()) "" else activityLabel(b.label).substringAfter(' ')
+            val right = if (b == current) "now" else fmtDur(b.ms)
             add(
-                DayRow(
-                    minuteOfDay(plain.first().start), "🎯",
-                    if (n > 1) "Cycles 1–$n" else if (n == 1) "One cycle" else "Work",
-                    workdayLine(plain).orEmpty(), fmtDur(plain.last().end - plain.first().start), !(running && session.quick == null),
-                )
+                when {
+                    b.work -> DayRow(minuteOfDay(b.start), "🎯", "Work", "", right, b != current)
+                    b.workday -> DayRow(minuteOfDay(b.start), emoji, "Break", name, right, b != current)
+                    else -> DayRow(minuteOfDay(b.start), emoji, name, "", right, b != current)
+                }
             )
-        }
-        // Each stretch you chose an activity for, on its own. A routine's own timer is left to the
-        // routine's row, which says the same thing with its name on it.
-        segs.filter { it.label.isNotEmpty() && !it.label.startsWith("routine:") }.forEach { seg ->
-            val a = activity(seg.label)
-            add(DayRow(minuteOfDay(seg.start), a.emoji, a.name, "", fmtDur(seg.ms), !(running && seg == segs.last() && seg.start >= session.startedAt)))
         }
         live.forEach { r ->
             val at = doneToday(r, today)

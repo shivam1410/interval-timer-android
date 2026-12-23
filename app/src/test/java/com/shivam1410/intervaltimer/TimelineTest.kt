@@ -162,21 +162,30 @@ class TimelineTest {
         assertEquals("111th", ordinal(111))
     }
 
-    // The workday's own stretches, summed; the ones you chose an activity for are their own things.
-    @Test fun theWorkdayLineCountsOnlyTheWorkdaysOwnStretches() {
-        fun seg(fromMin: Int, toMin: Int, work: Boolean, label: String = "") =
-            Segment(fromMin * MIN, toMin * MIN, work, label = label)
-        val day = listOf(
-            seg(0, 50, true),
-            seg(50, 60, false),
-            seg(60, 75, false, "walk"),   // a walk is not the workday's break
-            seg(75, 125, true),
+    // Home's list: one row per work block and per break, however each was logged.
+    @Test fun aBreakIsOneStretchFromPrepareToOvertime() {
+        val segs = listOf(work(0, 50), work(50, 55, over = true), rest(55, 57), rest(57, 65).copy(label = "nsdr"), rest(65, 68, over = true).copy(label = "nsdr"), work(68, 90))
+        assertEquals(
+            listOf(
+                Stretch(0, 55 * MIN, 55 * MIN, true, "", true),
+                Stretch(55 * MIN, 68 * MIN, 13 * MIN, false, "nsdr", true),
+                Stretch(68 * MIN, 90 * MIN, 22 * MIN, true, "", true),
+            ),
+            stretches(segs),
         )
-        assertEquals("1h 40m work · 10m breaks", workdayLine(day))
-        assertEquals("50m work", workdayLine(listOf(seg(0, 50, true))))
-        assertEquals("10m breaks", workdayLine(listOf(seg(0, 10, false))))
-        assertNull(workdayLine(emptyList()))
-        assertNull(workdayLine(listOf(seg(0, 15, false, "walk")))) // nothing but a walk is no workday
+    }
+
+    @Test fun aPauseDoesNotSplitABlockButALongGapDoes() {
+        assertEquals(listOf(Stretch(0, 60 * MIN, 50 * MIN, true, "", true)), stretches(listOf(work(0, 20), work(30, 60))))
+        assertEquals(2, stretches(listOf(work(0, 50), work(200, 250))).size)
+    }
+
+    @Test fun aWalkOnItsOwnStaysItsOwnStretch() {
+        fun walk(from: Long, to: Long) = rest(from, to).copy(label = "walk")
+        val day = stretches(listOf(rest(0, 2), rest(2, 10).copy(label = "nsdr"), walk(10, 25), walk(30, 45)))
+        assertEquals(listOf("nsdr", "walk", "walk"), day.map { it.label })
+        assertEquals(listOf(true, false, false), day.map { it.workday })
+        assertEquals(emptyList<Stretch>(), stretches(emptyList()))
     }
 
     // "Your things" puts what you actually reach for at the top.
