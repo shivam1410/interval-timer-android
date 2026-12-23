@@ -1274,7 +1274,7 @@ private fun TodayThread(now: Long, onRoutine: (String) -> Unit, onHabit: (String
         // skip, not a block. A routine's own timer is left to the routine's row, which says the same
         // thing with its name on it.
         blocks.filter { (it.ms >= MIN || it == current) && !it.label.startsWith("routine:") }.forEach { b ->
-            // "😌 NSDR": the one lookup that owns up to a deleted library item.
+            // "💤 NSDR": the one lookup that owns up to a deleted library item.
             val emoji = if (b.label.isEmpty()) "🌿" else activityLabel(b.label).substringBefore(' ')
             val name = if (b.label.isEmpty()) "" else activityLabel(b.label).substringAfter(' ')
             val right = if (b == current) "now" else fmtDur(b.ms)

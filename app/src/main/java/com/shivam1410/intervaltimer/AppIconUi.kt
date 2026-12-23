@@ -39,6 +39,12 @@ import androidx.compose.ui.unit.dp
 /** Background and foreground drawables of each launcher icon, for the previews. */
 private fun layers(id: String): Pair<Int, Int> = when (id) {
     "flat" -> R.drawable.ic_launcher_flat_bg to R.drawable.ic_launcher_flat_fg
+    "rings" -> R.drawable.ic_launcher_rings_bg to R.drawable.ic_launcher_rings_fg
+    "halves" -> R.drawable.ic_launcher_halves_bg to R.drawable.ic_launcher_halves_fg
+    "day" -> R.drawable.ic_launcher_day_bg to R.drawable.ic_launcher_day_fg
+    "sun" -> R.drawable.ic_launcher_sun_bg to R.drawable.ic_launcher_sun_fg
+    "standup" -> R.drawable.ic_launcher_standup_bg to R.drawable.ic_launcher_standup_fg
+    "leaf" -> R.drawable.ic_launcher_leaf_bg to R.drawable.ic_launcher_leaf_fg
     "night" -> R.drawable.ic_launcher_night_bg to R.drawable.ic_launcher_night_fg
     "ripple" -> R.drawable.ic_launcher_ripple_bg to R.drawable.ic_launcher_ripple_fg
     "ringgong" -> R.drawable.ic_launcher_ringgong_bg to R.drawable.ic_launcher_ringgong_fg

@@ -154,7 +154,7 @@ val ACTIVITIES = listOf(
     Activity("nothing", "🫥", "Nothing", "Recover", "Do nothing. No phone, no task — just be."),
     Activity("read", "📖", "Read", "Recover", "Read a real book. Paper if you have it, and leave the phone face down.", quickMin = 15),
     Activity(
-        "nsdr", "😌", "NSDR", "Recover", "Lie down, press play and follow the voice. 20-minute Non-Sleep Deep Rest.",
+        "nsdr", "💤", "NSDR", "Recover", "Lie down, press play and follow the voice. 20-minute Non-Sleep Deep Rest.",
         minutes = 20,
         tracks = listOf(
             "https://music.youtube.com/watch?v=bk_lD69u204", // Yog Nidra — Sri Sri Ravi Shankar
@@ -244,7 +244,7 @@ private val known get() = ACTIVITIES + extraActivities + routineActivities
 
 fun activity(id: String) = known.firstOrNull { it.id == (RENAMED[id] ?: id) } ?: ACTIVITIES[0]
 
-/** "😌 NSDR" for an activity id in History; a deleted library item can't fall back to Breathing. */
+/** "💤 NSDR" for an activity id in History; a deleted library item can't fall back to Breathing. */
 fun activityLabel(id: String): String =
     if (id == "nap") "💤 Power nap" // gone from the app, but the naps you took were naps, not NSDR
     else known.firstOrNull { it.id == (RENAMED[id] ?: id) }?.let { "${it.emoji} ${it.name}" } ?: "▶️ Removed library item"
