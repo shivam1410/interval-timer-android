@@ -67,6 +67,10 @@ private fun TagMapping() {
     val mapping by TogglSync.mapping.collectAsState()
     val rows = listOf(TOGGL_WORK to "🎯 Work") + ACTIVITIES.filter(::togglable).map { it.id to "${it.emoji} ${it.name}" }
     Text("Tag per activity", style = MaterialTheme.typography.titleSmall)
+    Text(
+        "Picked for you when a Toggl tag's name fits, for routines too. Change any of them; your choices are kept.",
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     rows.forEach { (id, label) ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             PicText(label, Modifier.weight(1f))

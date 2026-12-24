@@ -97,8 +97,11 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   it changes: add it again from the app drawer
 - **Toggl Track** (Settings): paste your API token (stored encrypted on the phone, never synced). Work
   blocks and break activities start and stop Toggl timers as the phases change; prepare, pauses and
-  ambient sounds don't. Pick a Toggl tag, or "Don't send", per activity; library items send their own
-  tag. Routines get a tag too (off until you pick one): opening a routine starts a Toggl entry named after
+  ambient sounds don't. Turning **Send sessions to Toggl** on (or connecting, or **Reload tags**) picks a tag
+  for whatever has none yet, by name: the same name, a shared word (Work -> "office work"), then a related
+  one (NSDR -> "Sleep"). No fit, or two equally good ones, leaves it to you. Pick another tag, "No tag" or
+  "Don't send" per activity and it is kept; library items send their own
+  tag. Routines get a tag too (off until one is picked): opening a routine starts a Toggl entry named after
   it with that tag, finishing or leaving it stops it. **Nothing under five minutes is sent**: a phase is
   held back until it has lasted that long, then created with its true start — so a two-minute prepare, a
   break you cut short or a mistaken tap never appears in Toggl at all, rather than appearing and being
