@@ -528,21 +528,15 @@ fun rememberStartGuard(start: StartGuard): StartGuard {
     return StartGuard { id, min -> if (session.running(Timer.plan)) pending = id to min else start(id, min) }
 }
 
+/** The way in to History while there is too little to count: better than "0 of 14". */
 @Composable
-private fun HistoryPill(onClick: () -> Unit) {
-    val days by History.days.collectAsState()
-    val dense = density(days, History.today())
+private fun HistoryButton(onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Row(
-        Modifier.height(44.dp).clip(CircleShape).background(cs.secondaryContainer).clickable(onClickLabel = "History", onClick = onClick)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Box(
+        Modifier.size(44.dp).clip(CircleShape).background(cs.secondaryContainer).clickable(onClickLabel = "History", onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        // Too early to mean anything? Say nothing rather than "0 of 14" — but keep the way in to History.
-        Text(
-            if (dense.worthShowing) "${dense.done} of ${dense.of}" else "History",
-            style = MaterialTheme.typography.labelLarge, color = cs.onSecondaryContainer,
-        )
+        Icon(painterResource(R.drawable.ic_history), "History", Modifier.size(24.dp), tint = cs.onSecondaryContainer)
     }
 }
 
@@ -876,14 +870,14 @@ private fun DayHeader(onHistory: () -> Unit, onSettings: () -> Unit) {
     }
 }
 
-/** How often you showed up, as dots — or the plain History pill while there is too little to judge. */
+/** How often you showed up, as dots — or the History icon while there is too little to judge. */
 @Composable
 private fun DayDots(onHistory: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val days by History.days.collectAsState()
     val today = History.today()
     val d = density(days, today)
-    if (!d.worthShowing) return HistoryPill(onHistory)
+    if (!d.worthShowing) return HistoryButton(onHistory)
     Row(
         Modifier.clip(CircleShape).background(cs.surface).border(1.dp, cs.outlineVariant, CircleShape)
             .clickable(onClickLabel = "History", onClick = onHistory).padding(horizontal = 11.dp, vertical = 6.dp),

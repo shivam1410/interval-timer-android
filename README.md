@@ -140,7 +140,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   "Start now" still starts right away (the daily 10:00
   reminder stays a notification; nothing auto-starts every day)
 - **How often, never a streak**: the pill next to your photo reads "9 of 14" — the days you showed up,
-  out of the days there were. It says nothing until there are three to count, so a bad week is a gap
+  out of the days there were. It is just a clock icon until there are three to count, so a bad week is a gap
   rather than a number you broke; tap it for History
 - **Settings** (tap your photo on Home, while a timer runs too): you at the top
   (account and Drive sync), then **Your day** (Habits & routines, Stretches), **When it speaks** (gong / vibration /
