@@ -52,7 +52,7 @@ class DeviceCalendarTest {
 
     @Test fun theTitlePicksThePicture() {
         mapOf(
-            "LUNCH with Sam" to "🍛", "Team breakfast" to "🍳", "Dinner" to "🍲",
+            "LUNCH with Sam" to "🍛", "Team breakfast" to "🍳", "Dinner" to "🍲", "Snack" to "🍪", "Evening snacks" to "🍪",
             "Flight to Delhi" to "✈️", "Sprint planning" to "🗺️", "Design reviews" to "🔍", "Sketch" to "✏️", "Music class" to "🎵", "Evening walk" to "🚶",
             "Mum's birthday dinner" to "🎂",
         ).forEach { (title, picture) -> assertEquals(title, picture, eventPicture(title)) }

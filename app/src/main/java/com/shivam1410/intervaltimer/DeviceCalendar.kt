@@ -73,6 +73,7 @@ private val PICTURES = listOf(
     "🍳" to "breakfast|brunch",
     "🍛" to "lunch",
     "🍲" to "dinner|supper",
+    "🍪" to "snack",
     "☕" to "coffee|tea|chai",
     "🎉" to "(?<!third[ -])party|celebration",
     "🗺️" to "planning|grooming|refinement|roadmap",

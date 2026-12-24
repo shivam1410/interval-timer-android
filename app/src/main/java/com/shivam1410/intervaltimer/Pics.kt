@@ -102,6 +102,7 @@ private val PICS = mapOf(
     "🍳" to Pic(R.drawable.pic_restaurant, Tone.WORK),
     "🍛" to Pic(R.drawable.pic_restaurant, Tone.WORK),
     "🍲" to Pic(R.drawable.pic_restaurant, Tone.WORK),
+    "🍪" to Pic(R.drawable.pic_restaurant, Tone.WORK),
     "🎉" to Pic(R.drawable.pic_celebration, Tone.MOVE),
     "🗺" to Pic(R.drawable.pic_map, Tone.WORK),
     "🖥" to Pic(R.drawable.pic_co_present, Tone.WORK),
