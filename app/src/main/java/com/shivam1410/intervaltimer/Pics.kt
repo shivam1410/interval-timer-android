@@ -100,7 +100,7 @@ private val PICS = mapOf(
     "✈" to Pic(R.drawable.pic_flight, Tone.WORK),
     "🩺" to Pic(R.drawable.pic_medical_services, Tone.REST),
     "🍳" to Pic(R.drawable.pic_egg_alt, Tone.WORK),
-    "🍛" to Pic(R.drawable.pic_rice_bowl, Tone.WORK),
+    "🍛" to Pic(R.drawable.pic_restaurant, Tone.WORK),
     "🍲" to Pic(R.drawable.pic_dinner_dining, Tone.WORK),
     "🎉" to Pic(R.drawable.pic_celebration, Tone.MOVE),
     "🗺" to Pic(R.drawable.pic_map, Tone.WORK),
