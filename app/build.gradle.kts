@@ -20,23 +20,13 @@ android {
         versionName = versionNameProp
     }
 
-    // Release keystore lives outside the repo; credentials come from ~/.gradle/gradle.properties.
-    val storeFilePath = providers.gradleProperty("IT_STORE_FILE").orNull
-    signingConfigs {
-        if (storeFilePath != null) create("release") {
-            storeFile = file(storeFilePath)
-            storePassword = providers.gradleProperty("IT_STORE_PASSWORD").get()
-            keyAlias = providers.gradleProperty("IT_KEY_ALIAS").get()
-            keyPassword = providers.gradleProperty("IT_KEY_PASSWORD").get()
-        }
-    }
-
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.findByName("release")
+            // The shared ~/.android/debug.keystore, same as the other apps. Back it up: updates need this exact key.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
