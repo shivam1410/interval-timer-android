@@ -9,7 +9,7 @@ import java.io.IOException
 import kotlin.concurrent.thread
 
 /**
- * Links shared into the app from YouTube / YouTube Music (Share -> Interval Timer). Opens the
+ * Links shared into the app from YouTube / YouTube Music (Share -> Work day). Opens the
  * "Add to library" dialog prefilled; the dialog looks up a link's title and length itself.
  */
 object Share {

@@ -1,4 +1,6 @@
-# Interval Timer
+# Work day
+
+Called Interval Timer until v2.20.0; the repo, the APK and the app id keep that name so updates and your data carry over.
 
 A low-power workday timer for Android (built for the Pixel 10 / Android 16): start it once in the
 morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** on its own.
@@ -82,9 +84,9 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   finished and it is to do again, with just that stretch to go. A stretch that lives in a routine has no
   reminder of its own (its calendar says which routine it's part of) and leaves by **Remove from <routine>**.
   Synced to Drive (`routines.json`)
-  - **Share into it**: in YouTube or YouTube Music tap Share -> Interval Timer; the link and its title
+  - **Share into it**: in YouTube or YouTube Music tap Share -> Work day; the link and its title
     are filled in, you pick a tag and length
-  - **MP3 / MP4 files**: share one from Files, Downloads or any app -> Interval Timer. It's kept in the app
+  - **MP3 / MP4 files**: share one from Files, Downloads or any app -> Work day. It's kept in the app
     (up to 500 MB) and backed up to your Drive's hidden app folder, so your other phone gets it too.
     It opens in the app you pick ("Play with…")
 - **Icons** (Settings): the pictures inside the app are **simple icons** (work blue, rest green, movement purple)
@@ -138,9 +140,9 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
 - **How often, never a streak**: the pill next to your photo reads "9 of 14" — the days you showed up,
   out of the days there were. It says nothing until there are three to count, so a bad week is a gap
   rather than a number you broke; tap it for History
-- **Settings** (tap your photo on Home, while a timer runs too): three groups, what you touch daily first — **Your day** (Habits &
-  routines, Stretches, Calendar), **When it speaks** (gong / vibration / volume, lock screen, daily reminder,
-  cues, nudges) and **Elsewhere** (account and Drive sync, Toggl Track, OpenAI, icons), with the version
+- **Settings** (tap your photo on Home, while a timer runs too): you at the top
+  (account and Drive sync), then **Your day** (Habits & routines, Stretches), **When it speaks** (gong / vibration /
+  volume, lock screen, daily reminder, cues, nudges), **Integrations** (Toggl Track, OpenAI, Calendar) and Icons, with the version
   at the foot
 - **Breaks start with a 2-min prepare phase**; on the break screen you choose the activity (your
   library is there too, folded under "My library")
@@ -190,7 +192,7 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
   syncs to your Drive's private app folder (`drive.appdata`, invisible to you and other apps) and
   merges across phones. Without sign-in it all stays local; Android's built-in Google backup
   still covers settings and history
-- **Making a routine** is a page, not a cramped dialog: **what it is** (icon and name), **what it asks
+- **Making a routine** is a page, not a cramped dialog: **what it is** (name, and an icon you tap to pick from the app's own or type as an emoji), **what it asks
   of you** (the steps, each wearing its kind — TICK, STRETCH or TIMER — dragged into order by the six dots in front) and **remind me**, with **for how long** (its days) between the last two.
   Three buttons add a step — **Tick off**, **Stretch**, **Timer** — and Stretch and Timer go straight
   to what you are picking. The reminder is one row that sets or clears the time — no switch to find twice

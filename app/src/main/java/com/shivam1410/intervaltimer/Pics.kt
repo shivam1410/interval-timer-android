@@ -99,9 +99,9 @@ private val PICS = mapOf(
     "🎂" to Pic(R.drawable.pic_cake, Tone.MOVE),
     "✈" to Pic(R.drawable.pic_flight, Tone.WORK),
     "🩺" to Pic(R.drawable.pic_medical_services, Tone.REST),
-    "🍳" to Pic(R.drawable.pic_egg_alt, Tone.WORK),
+    "🍳" to Pic(R.drawable.pic_restaurant, Tone.WORK),
     "🍛" to Pic(R.drawable.pic_restaurant, Tone.WORK),
-    "🍲" to Pic(R.drawable.pic_dinner_dining, Tone.WORK),
+    "🍲" to Pic(R.drawable.pic_restaurant, Tone.WORK),
     "🎉" to Pic(R.drawable.pic_celebration, Tone.MOVE),
     "🗺" to Pic(R.drawable.pic_map, Tone.WORK),
     "🖥" to Pic(R.drawable.pic_co_present, Tone.WORK),
@@ -124,7 +124,20 @@ private val PICS = mapOf(
 private val EMOJI = Regex("(" + PICS.keys.joinToString("|") { Regex.escape(it) } + ")\uFE0F?")
 
 /** The drawn icon for [emoji]; null for one there is no drawing of, which stays an emoji. */
-fun picOf(emoji: String): Pic? = PICS[emoji.trim().removeSuffix("\uFE0F")]
+fun picOf(emoji: String): Pic? = PICS[picKey(emoji)]
+
+/** An emoji without the invisible mark that only asks for its colour version. */
+fun picKey(emoji: String) = emoji.trim().removeSuffix("\uFE0F")
+
+/** Drawings that stand for a sound or a button, which say nothing on a routine. */
+private val NOT_FOR_ROUTINES = setOf("➕", "▶", "🔇", "🥣", "⚪", "🌸", "🟤", "🌫")
+
+/** What a routine can wear, work then rest then movement; a drawing several emoji share is offered once. */
+fun pickableIcons(simple: Boolean): List<String> = PICS.entries
+    .filter { it.key !in NOT_FOR_ROUTINES }
+    .let { all -> if (simple) all.distinctBy { it.value.icon } else all }
+    .sortedBy { it.value.tone }
+    .map { (e, _) -> if (e.length == 1) e + "\uFE0F" else e } // ☀ and ✏ are plain text without the mark
 
 /** [text] cut into plain runs and the emoji that have a drawing, in order. */
 fun cutAtPics(text: String): List<Pair<String, Pic?>> = buildList {
