@@ -96,8 +96,19 @@ object TogglSync {
     fun setEnabled(on: Boolean) {
         prefs.edit().putBoolean("enabled", on).apply()
         enabled.value = on
+        if (on) fillTags()
     }
 
+    /** Picks a tag by name for whatever has none yet; what you chose yourself is never changed. */
+    @Synchronized
+    private fun fillTags() {
+        val found = guessTags(taggable(Routines.all.value), tags.value, mapping.value)
+        if (found.isEmpty()) return
+        prefs.edit().apply { found.forEach { (id, tag) -> putString("map_$id", tag) } }.apply()
+        mapping.value = mapping.value + found
+    }
+
+    @Synchronized
     fun setMapping(id: String, value: String) {
         prefs.edit().putString("map_$id", value).apply()
         mapping.value = mapping.value + (id to value)
@@ -123,6 +134,7 @@ object TogglSync {
         val names = (0 until arr.length()).map { arr.getJSONObject(it).getString("name") }.sortedBy { it.lowercase() }
         prefs.edit().putString("tags", names.joinToString("\n")).apply()
         tags.value = names
+        if (enabled.value) fillTags()
     }
 
     // ---------- sessions ----------
