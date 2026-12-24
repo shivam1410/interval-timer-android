@@ -28,7 +28,10 @@ class Receiver : BroadcastReceiver() {
             TOGGL_FLUSH -> TogglSync.flush()
             // Android doesn't let music start from boot; after an update it may, so the session's music resumes.
             Intent.ACTION_BOOT_COMPLETED -> Timer.sync(playCue = false)
-            Intent.ACTION_MY_PACKAGE_REPLACED -> Timer.sync(playCue = false, resumeSound = true)
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                AppIcons.keepOne(ctx)
+                Timer.sync(playCue = false, resumeSound = true)
+            }
             INSTALL_STATUS -> onInstallStatus(ctx, intent)
         }
     }

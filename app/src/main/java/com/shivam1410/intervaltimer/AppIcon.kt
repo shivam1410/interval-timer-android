@@ -12,7 +12,6 @@ val APP_ICONS = listOf(
     AppIconOption("rings", "The gong rings"),
     AppIconOption("halves", "Work and rest"),
     AppIconOption("day", "The day"),
-    AppIconOption("sun", "Across the day"),
     AppIconOption("standup", "Stand up"),
     AppIconOption("leaf", "Timed rest"),
     AppIconOption("classic", "Gong (classic)"),
@@ -39,6 +38,14 @@ object AppIcons {
             else -> false
         }
     }?.id ?: "classic"
+
+    /** After an update that dropped the icon in use, every other alias is still off: turn the classic one on so the app stays in the launcher. */
+    fun keepOne(ctx: Context) {
+        val allOff = APP_ICONS.all {
+            ctx.packageManager.getComponentEnabledSetting(ComponentName(ctx, iconAlias(it.id))) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        }
+        if (allOff) set(ctx, "classic")
+    }
 
     fun set(ctx: Context, id: String) {
         val pm = ctx.packageManager
