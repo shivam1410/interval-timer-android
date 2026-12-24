@@ -3,7 +3,6 @@ package com.shivam1410.intervaltimer
 // Pure nudge logic (no Android), unit-tested in NudgeTest. NudgeService reads usage and posts the nudge.
 
 const val INSTAGRAM = "com.instagram.android"
-const val YOUTUBE = "com.google.android.youtube"
 const val NUDGE_COOLDOWN_MS = 10 * MIN
 
 /** One of an app's screens ([cls]) coming on screen ([resumed]) or leaving it, from UsageStatsManager events. */
@@ -62,8 +61,8 @@ fun nextCheckAfter(u: Usage, limitMs: Long, lastNudgeAt: Long, now: Long, jitter
  * Counted in minutes on the app, not in nudges sent: nudges are a cooldown apart whatever you do, so
  * two of them say nothing about how long you scrolled.
  */
-fun shouldBreathe(u: Usage, breatheMin: Int, lastBreatheAt: Long, now: Long, watching: Boolean): Boolean =
-    breatheMin > 0 && u.onScreen && !watching &&
+fun shouldBreathe(u: Usage, breatheMin: Int, lastBreatheAt: Long, now: Long): Boolean =
+    breatheMin > 0 && u.onScreen &&
         u.todayMs >= breatheMin * MIN && now - lastBreatheAt >= NUDGE_COOLDOWN_MS
 
 /**
@@ -77,12 +76,5 @@ fun nextBreatheMs(u: Usage, breatheMin: Int, lastBreatheAt: Long, now: Long): Lo
     else -> (lastBreatheAt + NUDGE_COOLDOWN_MS - now).coerceAtLeast(1 * MIN)
 }
 
-fun shouldNudge(u: Usage, limitMs: Long, lastNudgeAt: Long, now: Long, watching: Boolean): Boolean =
-    u.onScreen && u.recentMs >= limitMs && now - lastNudgeAt >= NUDGE_COOLDOWN_MS && !watching
-
-/**
- * YouTube playing a real video or music: its media session is PLAYING with a title (Shorts report
- * state NONE and no title). A known length of 3 min or less still counts as a Short.
- */
-fun isWatching(playing: Boolean, title: String?, durationMs: Long): Boolean =
-    playing && !title.isNullOrBlank() && (durationMs <= 0 || durationMs > 3 * MIN)
+fun shouldNudge(u: Usage, limitMs: Long, lastNudgeAt: Long, now: Long): Boolean =
+    u.onScreen && u.recentMs >= limitMs && now - lastNudgeAt >= NUDGE_COOLDOWN_MS

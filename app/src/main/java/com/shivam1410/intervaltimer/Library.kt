@@ -120,7 +120,7 @@ fun parseLengthSeconds(html: String): Int? =
 /** Whole minutes, rounded up so the timer covers the whole video or track; within the 1–120 stepper. */
 fun minutesFor(durationMs: Long): Int = ((durationMs + MIN - 1) / MIN).toInt().coerceIn(1, 120)
 
-const val YOUTUBE_APP = YOUTUBE
+const val YOUTUBE_APP = "com.google.android.youtube"
 const val YOUTUBE_MUSIC_APP = "com.google.android.apps.youtube.music"
 
 /** music.youtube.com opens in YouTube Music, other YouTube links in YouTube; null for anything else. */

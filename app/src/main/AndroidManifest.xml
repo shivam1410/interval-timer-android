@@ -22,7 +22,7 @@
     <!-- Android 16 Live Update: the running phase as a status-bar chip with a system-drawn countdown. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
-    <!-- Nudges: how long Instagram / YouTube were on screen (granted by you in Settings > Usage access). -->
+    <!-- Nudges: how long Instagram was on screen (granted by you in Settings > Usage access). -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
 
     <!-- The Sketch activity opens Sketch Seed when it is installed. -->
@@ -238,17 +238,6 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
-
-        <!-- Notification access, used only to see whether YouTube's player is playing (no notifications are read). -->
-        <service
-            android:name=".NudgeListener"
-            android:exported="true"
-            android:label="Work day nudges"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
 
         <service
             android:name=".SoundService"
