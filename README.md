@@ -91,8 +91,8 @@ morning, put the phone away, and it runs **8 × (50 min work + 10 min break)** o
     It opens in the app you pick ("Play with…")
 - **Icons** (Settings): the pictures inside the app are **simple icons** (work blue, rest green, movement purple)
   or **emoji**, whichever you like. An emoji of your own with no simple icon stays an emoji.
-  **On your home screen**, pick one of fourteen launcher icons (the flat gong, a gong ringing, work and rest,
-  the day's list, the sun across the day, standing up, a leaf in the timer ring, the classic gong, three more gongs, the interval
+  **On your home screen**, pick one of thirteen launcher icons (the flat gong, a gong ringing, work and rest,
+  the day's list, standing up, a leaf in the timer ring, the classic gong, three more gongs, the interval
   ring, a stretch figure, a focus dot). Some launchers take a few seconds, or drop the home-screen icon, when
   it changes: add it again from the app drawer
 - **Toggl Track** (Settings): paste your API token (stored encrypted on the phone, never synced). Work

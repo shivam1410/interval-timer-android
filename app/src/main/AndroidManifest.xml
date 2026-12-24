@@ -180,17 +180,6 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".IconSun"
-            android:targetActivity=".MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@drawable/ic_launcher_sun">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
             android:name=".IconStandup"
             android:targetActivity=".MainActivity"
             android:enabled="false"
