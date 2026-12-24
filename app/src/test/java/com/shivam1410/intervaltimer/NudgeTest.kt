@@ -48,20 +48,12 @@ class NudgeTest {
         assertEquals(1 * MIN, nextCheckMs(Usage(true, 12 * MIN, 12 * MIN), limit, jitterMs = 0)) // past it: soon again
     }
 
-    @Test fun nudgeOnlyPastTheLimitOutsideCooldownAndNotWhileWatching() {
+    @Test fun nudgeOnlyPastTheLimitOutsideCooldown() {
         val u = Usage(true, 11 * MIN, 30 * MIN)
-        assertTrue(shouldNudge(u, 10 * MIN, lastNudgeAt = 0, now = 60 * MIN, watching = false))
-        assertFalse(shouldNudge(u.copy(recentMs = 9 * MIN), 10 * MIN, 0, 60 * MIN, false))
-        assertFalse(shouldNudge(u, 10 * MIN, lastNudgeAt = 55 * MIN, now = 60 * MIN, watching = false)) // inside the cooldown
-        assertTrue(shouldNudge(u, 10 * MIN, lastNudgeAt = 50 * MIN, now = 60 * MIN, watching = false)) // exactly out of it
-        assertFalse(shouldNudge(u, 10 * MIN, 0, 60 * MIN, watching = true))
-    }
-
-    @Test fun watchingMeansAPlayingTitledLongVideo() {
-        assertTrue(isWatching(playing = true, title = "Yoga Stretch", durationMs = 20 * MIN))
-        assertTrue(isWatching(playing = true, title = "Lo-fi radio", durationMs = 0)) // live: no length
-        assertFalse(isWatching(playing = false, title = null, durationMs = 0)) // Shorts: state NONE, no title
-        assertFalse(isWatching(playing = true, title = "A short", durationMs = 45_000))
+        assertTrue(shouldNudge(u, 10 * MIN, lastNudgeAt = 0, now = 60 * MIN))
+        assertFalse(shouldNudge(u.copy(recentMs = 9 * MIN), 10 * MIN, 0, 60 * MIN))
+        assertFalse(shouldNudge(u, 10 * MIN, lastNudgeAt = 55 * MIN, now = 60 * MIN)) // inside the cooldown
+        assertTrue(shouldNudge(u, 10 * MIN, lastNudgeAt = 50 * MIN, now = 60 * MIN)) // exactly out of it
     }
 
     @Test fun anotherAppOrScreenOffEndsTheSpanEvenWithoutAPause() {
@@ -101,16 +93,15 @@ class NudgeTest {
     @Test fun theBreatheAskComesWhenYouCrossTheLineNotAtTheNextNudge() {
         fun on(todayMin: Int) = Usage(onScreen = true, recentMs = 2 * MIN, todayMs = todayMin * MIN)
         val now = 60 * MIN
-        assertFalse(shouldBreathe(on(9), 10, lastBreatheAt = 0, now, watching = false))
-        assertTrue(shouldBreathe(on(10), 10, lastBreatheAt = 0, now, watching = false))
+        assertFalse(shouldBreathe(on(9), 10, lastBreatheAt = 0, now))
+        assertTrue(shouldBreathe(on(10), 10, lastBreatheAt = 0, now))
         // Its own cooldown, not the nudge's: a nudge a minute ago does not hold it back.
-        assertTrue(shouldBreathe(on(30), 10, lastBreatheAt = 0, now, watching = false))
-        assertFalse(shouldBreathe(on(30), 10, lastBreatheAt = 55 * MIN, now, watching = false))
-        assertTrue(shouldBreathe(on(30), 10, lastBreatheAt = 50 * MIN, now, watching = false))
-        // Not while the app is closed, not over a video, and not when it is turned off.
-        assertFalse(shouldBreathe(on(30).copy(onScreen = false), 10, 0, now, watching = false))
-        assertFalse(shouldBreathe(on(30), 10, 0, now, watching = true))
-        assertFalse(shouldBreathe(on(30), 0, 0, now, watching = false))
+        assertTrue(shouldBreathe(on(30), 10, lastBreatheAt = 0, now))
+        assertFalse(shouldBreathe(on(30), 10, lastBreatheAt = 55 * MIN, now))
+        assertTrue(shouldBreathe(on(30), 10, lastBreatheAt = 50 * MIN, now))
+        // Not while the app is closed, and not when it is turned off.
+        assertFalse(shouldBreathe(on(30).copy(onScreen = false), 10, 0, now))
+        assertFalse(shouldBreathe(on(30), 0, 0, now))
     }
 
     @Test fun theBreatheCheckWaitsForTheLineThenForItsOwnCooldown() {

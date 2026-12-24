@@ -302,7 +302,7 @@ private fun ProfilePage() {
     }
 }
 
-/** Gong / vibration / volume, lock screen, daily reminder, Instagram & YouTube nudges. */
+/** Gong / vibration / volume, lock screen, daily reminder, Instagram nudges. */
 @Composable
 private fun NotificationsPage(s: Settings) {
     val ctx = LocalContext.current

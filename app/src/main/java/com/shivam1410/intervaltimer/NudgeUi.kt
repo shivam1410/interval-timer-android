@@ -24,39 +24,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 
-/** Settings: nudge after N minutes on Instagram / YouTube, plus the two Android permissions it needs. */
+/** Settings: nudge after N minutes on Instagram, plus the Android permission it needs. */
 @Composable
 fun NudgeSection() {
     val c by Nudges.config.collectAsState()
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
-    // Re-read while visible: the permissions are granted in Android's own settings screens.
-    val access by produceState(Nudges.usageAccess() to Nudges.mediaAccess()) {
+    // Re-read while visible: the permission is granted in Android's own settings screens.
+    val usage by produceState(Nudges.usageAccess()) {
         while (true) {
             delay(2000)
-            value = Nudges.usageAccess() to Nudges.mediaAccess()
+            value = Nudges.usageAccess()
         }
     }
-    val (usage, media) = access
     fun open(action: String) = ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
-    Section("INSTAGRAM & YOUTUBE NUDGES") {
+    Section("INSTAGRAM NUDGES") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 // It gates the watching, not one of the two asks: with it off nothing is counted at all,
                 // so naming only the sketch nudge made Just breathe look like it had been hidden away.
-                Text("Watch Instagram and YouTube")
-                Text("Never interrupts a YouTube video or song", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                Text("Watch Instagram")
             }
             Switch(c.enabled, { Nudges.save(c.copy(enabled = it)) })
         }
         if (!c.enabled) return@Section
-        if (!usage) Permission("Needs Usage access to see how long the apps are open", "Allow") { open(AndroidSettings.ACTION_USAGE_ACCESS_SETTINGS) }
+        if (!usage) Permission("Needs Usage access to see how long Instagram is open", "Allow") { open(AndroidSettings.ACTION_USAGE_ACCESS_SETTINGS) }
         AppRow("📸 Instagram", c.ig, c.igMin, { Nudges.save(c.copy(ig = it)) }) { Nudges.save(c.copy(igMin = it)) }
-        AppRow("▶️ YouTube", c.yt, c.ytMin, { Nudges.save(c.copy(yt = it)) }) { Nudges.save(c.copy(ytMin = it)) }
         // The gap between nudges is the one number the screen used to keep to itself.
         Text(
-            "Counted inside a window twice as long (5 min in any 10), and at most one nudge every 10 min per app.",
+            "Counted inside a window twice as long (5 min in any 10), and at most one nudge every 10 min.",
             style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
         )
         var breathe by remember { mutableStateOf(false) }
@@ -65,7 +62,7 @@ fun NudgeSection() {
                 Text("Just breathe")
                 Text(
                     if (c.breatheMin > 0)
-                        "Once you pass ${c.breatheMin} min on one app today it asks for five minutes of breathing " +
+                        "Once you pass ${c.breatheMin} min on Instagram today it asks for five minutes of breathing " +
                             "\u2014 the moment you cross, not at the next nudge. Then at most every 10 min."
                     else "Off \u00b7 the nudge stays an offer, however long the day has gone",
                     style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
@@ -80,11 +77,6 @@ fun NudgeSection() {
                 }
             }
         }
-        if (c.yt && !media) Permission(
-            "To tell Shorts from a video you're watching, allow Notification access (it only checks YouTube's player). " +
-                "Greyed out? App info › ⋮ › Allow restricted settings first.",
-            "Allow",
-        ) { open(AndroidSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }
     }
 }
 
