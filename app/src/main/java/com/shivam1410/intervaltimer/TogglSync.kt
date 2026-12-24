@@ -242,7 +242,7 @@ object TogglSync {
 
     private fun create(token: String, wid: Long, e: TogglEntry, stop: Long?): Long {
         val body = JSONObject()
-            .put("created_with", "Interval Timer")
+            .put("created_with", "Work day")
             .put("workspace_id", wid)
             .put("description", e.description)
             .put("tags", JSONArray(e.tags))

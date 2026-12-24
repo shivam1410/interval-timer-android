@@ -580,6 +580,7 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
     var steps by remember { mutableStateOf(r.steps) }
     var remind by remember { mutableStateOf(r.remindMin) }
     var picking by remember { mutableStateOf(false) }
+    var pickingIcon by remember { mutableStateOf(false) }
     var pickingTimer by remember { mutableStateOf(false) }
     // Picking the activity is only half of it: how long you want it for is the other half, and asking
     // afterwards beats finding out at the start card that it is always the stock length.
@@ -695,6 +696,7 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
         },
         confirmButton = { TextButton({ picking = false }) { Text("Cancel") } },
     )
+    if (pickingIcon) IconPicker(emoji, { emoji = it; pickingIcon = false }) { pickingIcon = false }
     var changingRemind by remember { mutableStateOf(false) }
     if (changingRemind) RemindDialog(remind, { remind = it; changingRemind = false }) { changingRemind = false }
 
@@ -718,10 +720,11 @@ internal fun RoutineEditor(r: Routine, isNew: Boolean, adding: CatalogEntry? = n
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        OutlinedTextField(
-                            emoji, { emoji = it.clip(2) }, Modifier.width(76.dp), singleLine = true,
-                            label = { Text("Icon") }, shape = RoundedCornerShape(12.dp),
-                        )
+                        Box(
+                            Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).background(picTile(emoji))
+                                .clickable(onClickLabel = "Change the icon") { pickingIcon = true },
+                            contentAlignment = Alignment.Center,
+                        ) { PicText(emoji.ifBlank { "⭐" }, fontSize = 24.sp) }
                         OutlinedTextField(
                             name, { name = it.clip(40) }, Modifier.weight(1f), singleLine = true,
                             label = { Text("Name") }, shape = RoundedCornerShape(12.dp),

@@ -35,7 +35,7 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/backup_rules"
         android:icon="@drawable/ic_launcher"
-        android:label="Interval Timer"
+        android:label="Work day"
         android:theme="@style/AppTheme">
 
         <activity
@@ -243,7 +243,7 @@
         <service
             android:name=".NudgeListener"
             android:exported="true"
-            android:label="Interval Timer nudges"
+            android:label="Work day nudges"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

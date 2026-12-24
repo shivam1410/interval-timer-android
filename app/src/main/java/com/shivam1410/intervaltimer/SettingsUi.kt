@@ -123,8 +123,16 @@ private fun SettingsList(open: (String) -> Unit) {
     val s by Timer.settings.collectAsState()
     val cs = MaterialTheme.colorScheme
     Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Grouped, and what you touch daily first: the flat list opened on Google sign-in, which is the
-        // one row most days never need.
+        // You first, then what you touch daily, then what the app talks to.
+        Group {
+        Entry(first = true, open = { open("profile") }) {
+            Avatar(p, 48.dp)
+            Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                Text(p?.displayName?.ifEmpty { null } ?: if (p == null) "Not signed in" else "Google account", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(syncLine(p), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            }
+        }
+        }
         Group("YOUR DAY") {
         val habits by Habits.all.collectAsState()
         val own by OwnStretches.all.collectAsState()
@@ -143,13 +151,6 @@ private fun SettingsList(open: (String) -> Unit) {
                 Text("${catalogue(own).size} to add to a routine · make your own", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
         }
-        Entry(open = { open("calendar") }) {
-            Glyph { CalendarPage(cs.primary) }
-            Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                Text("Calendar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(calendarLine(), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-            }
-        }
         }
         Group("WHEN IT SPEAKS") {
         Entry(first = true, open = { open("notifications") }) {
@@ -165,15 +166,8 @@ private fun SettingsList(open: (String) -> Unit) {
             }
         }
         }
-        Group("ELSEWHERE") {
-        Entry(first = true, open = { open("profile") }) {
-            Glyph { Avatar(p, 32.dp) }
-            Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                Text(p?.displayName?.ifEmpty { null } ?: if (p == null) "Not signed in" else "Google account", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(syncLine(p), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-            }
-        }
-        Entry(open = { open("toggl") }) {
+        Group("INTEGRATIONS") {
+        Entry(first = true, open = { open("toggl") }) {
             Glyph { Icon(painterResource(R.drawable.ic_toggl), null, Modifier.size(32.dp), tint = Color.Unspecified) }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text("Toggl Track", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -188,8 +182,17 @@ private fun SettingsList(open: (String) -> Unit) {
                 Text(if (hasKey) "Draws figures for your stretches" else "No key", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
         }
-        val ctx = androidx.compose.ui.platform.LocalContext.current
-        Entry(open = { open("icon") }) {
+        Entry(open = { open("calendar") }) {
+            Glyph { CalendarPage(cs.primary) }
+            Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                Text("Calendar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(calendarLine(), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            }
+        }
+        }
+        Group {
+        val ctx = LocalContext.current
+        Entry(first = true, open = { open("icon") }) {
             Glyph { AppIconPreview(AppIcons.current(ctx), 32) }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text("Icons", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -199,7 +202,7 @@ private fun SettingsList(open: (String) -> Unit) {
         }
         }
         Text(
-            "Interval Timer ${BuildConfig.VERSION_NAME}",
+            "Work day ${BuildConfig.VERSION_NAME}",
             Modifier.fillMaxWidth().padding(top = 16.dp),
             style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, textAlign = TextAlign.Center,
         )
@@ -215,17 +218,17 @@ private fun Glyph(content: @Composable () -> Unit) {
     Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { content() }
 }
 
-/** A small label over one card holding the group's rows, divided — the board's shape, not a card each. */
+/** One card holding the group's rows, divided — the board's shape, not a card each — under a small [label], if it needs one. */
 @Composable
-private fun Group(label: String, content: @Composable () -> Unit) {
+private fun Group(label: String? = null, content: @Composable () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Text(
+    if (label != null) Text(
         label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
         letterSpacing = 1.sp, color = cs.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp, start = 4.dp, bottom = 9.dp),
     )
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cs.surface)
+        Modifier.padding(top = if (label == null) 8.dp else 0.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cs.surface)
             .border(1.dp, cs.outlineVariant, RoundedCornerShape(16.dp)),
     ) { content() }
 }
@@ -281,7 +284,7 @@ private fun ProfilePage() {
     Section("APP UPDATES") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Interval Timer", style = MaterialTheme.typography.titleMedium)
+                Text("Work day", style = MaterialTheme.typography.titleMedium)
                 Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
             val checking by Updater.checking.collectAsState()
