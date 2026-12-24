@@ -260,9 +260,8 @@ in `resources/` and add an entry to `manifest.json` (`"loop": true` makes it sel
 2. **OAuth consent screen**: External, status *Testing*, add your Gmail as a test user, add scope
    `https://www.googleapis.com/auth/drive.appdata`.
 3. **Credentials → OAuth client ID → Android**, package `com.shivam1410.intervaltimer`:
-   - release key SHA-1 `E5:3B:B2:7B:1B:5B:28:1D:BC:17:A0:56:5E:4E:99:95:66:49:5A:85`
-   - (optional, for debug builds) a second client with the debug key SHA-1 from
-     `keytool -list -v -keystore ~/.android/debug.keystore -storepass android`
+   - `debug.keystore` SHA-1 `B6:05:3F:F4:89:38:1A:BB:0F:E1:C7:6D:6E:0C:41:1E:43:41:CD:D4`
+     (debug and release builds both use this key)
 
 No Web client or API key is needed: the app uses Google's `AuthorizationClient`, which returns the
 Drive token and your name/photo in one consent.
@@ -294,6 +293,7 @@ scripts/release.sh 1.0.1 "What changed"
 
 `release.sh` bumps `VERSION_NAME`, builds a signed APK, tags, pushes and creates the GitHub
 release. The installed app checks `releases/latest` on launch, downloads a newer APK and offers
-**Install**. Signing reads `IT_STORE_FILE`, `IT_STORE_PASSWORD`, `IT_KEY_ALIAS`, `IT_KEY_PASSWORD`
-from `~/.gradle/gradle.properties`; the keystore stays out of git — **back it up**, every update
-must be signed with the same key.
+**Install**. Signing uses the shared
+`~/.android/debug.keystore`; it stays out of git — **back it up**, every update must be signed with the
+same key. Versions up to 2.20.1 used a different key, so moving on from them means uninstalling first:
+sync to Drive before you do.
