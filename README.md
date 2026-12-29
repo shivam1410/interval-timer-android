@@ -293,7 +293,15 @@ Wikimedia Commons:
 scripts/release.sh 1.0.1 "What changed"
 ```
 
-`release.sh` bumps `VERSION_NAME`, builds a signed APK, tags, pushes and creates the GitHub
+**Without the Android tools**: GitHub builds, you only sign (about 110 MB of memory; needs Java 17+). The key stays on your computer.
+
+1. Raise `VERSION_NAME` in `gradle.properties` on `main`, then run **Actions > Build unsigned APK**. It tests, builds and
+   leaves an unsigned APK in a draft release.
+2. Read the changes linked in the run's summary, download the `.apk.unsigned` file and sign it:
+   `scripts/sign-apk.sh ~/Downloads/interval-timer-v1.0.1.apk.unsigned`
+3. Edit the draft: add the signed `.apk`, delete the `.apk.unsigned` file and publish.
+
+**With them**, `release.sh` does it all on your computer: it bumps `VERSION_NAME`, builds a signed APK, tags, pushes and creates the GitHub
 release. The installed app checks `releases/latest` on launch, downloads a newer APK and offers
 **Install**. Signing uses the shared
 `~/.android/debug.keystore`; it stays out of git — **back it up**, every update must be signed with the

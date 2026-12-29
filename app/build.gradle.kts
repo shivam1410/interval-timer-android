@@ -10,6 +10,7 @@ val versionCodeProp = versionNameProp.split(".").map(String::toInt).let { (a, b,
 
 android {
     namespace = "com.shivam1410.intervaltimer"
+    compileSdkMinor = 0 // the SDK manager only ships 37 as "37.0"
     compileSdk = 37 // MetricStyle (Android 17) for the big notification countdown; guarded at runtime
 
     defaultConfig {
@@ -26,7 +27,8 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             // The shared ~/.android/debug.keystore, same as the other apps. Back it up: updates need this exact key.
-            signingConfig = signingConfigs.getByName("debug")
+            // -Punsigned leaves it off: GitHub builds the APK and scripts/sign-apk.sh signs it, so the key never leaves your computer.
+            signingConfig = if (providers.gradleProperty("unsigned").isPresent) null else signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -37,6 +39,8 @@ android {
         compose = true
         buildConfig = true
     }
+    // This AGP's lint can't read SDK 37, so it takes every activity and provider for a plain class.
+    lint { disable += "Instantiatable" }
     packaging { resources.excludes += "/META-INF/**" }
 }
 
